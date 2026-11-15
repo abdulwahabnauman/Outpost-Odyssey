@@ -264,18 +264,18 @@ export const OutpostCanvas: React.FC<OutpostCanvasProps> = ({
         );
       })}
 
-      {/* Surface Autonomous Exploration Rover Animation */}
-      <div className="absolute bottom-10 left-1/4 z-10 pointer-events-none animate-[float_6s_ease-in-out_infinite]">
-        <div className="flex items-center gap-1 bg-black/60 border border-slate-700/60 px-1.5 py-0.5 rounded text-[9px] font-mono text-slate-300">
+      {/* Surface Autonomous Exploration Rover Animation on Terrain Ridge */}
+      <div className="absolute top-[38%] left-[8%] z-10 pointer-events-none animate-[float_6s_ease-in-out_infinite]">
+        <div className="flex items-center gap-1 bg-black/70 border border-slate-700/80 px-2 py-0.5 rounded-full text-[9px] font-mono text-slate-300 backdrop-blur-sm shadow-sm">
           <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping" />
           <span>{isMars ? 'Perseverance Rover' : 'VIPER Drill Rover'}</span>
         </div>
       </div>
 
       {/* Surface Details Status Bar */}
-      <div className="absolute bottom-2 left-6 text-slate-400 font-mono text-[11px] flex items-center gap-2">
-        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-        <span>Base Grid Online • Subsurface Seismic Quiet</span>
+      <div className="hidden sm:flex absolute bottom-2 left-4 text-slate-500 font-mono text-[10px] items-center gap-2 pointer-events-none">
+        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+        <span>Telemetry Stream Nominal • Subsurface Seismic Quiet</span>
       </div>
 
       {/* Outpost Buildings Interactive Grid on Terrain */}

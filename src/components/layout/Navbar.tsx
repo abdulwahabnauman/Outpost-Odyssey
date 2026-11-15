@@ -104,7 +104,7 @@ export const Navbar: React.FC = () => {
               <button
                 key={item.id}
                 onClick={() => handleNavClick(item.id)}
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-medium whitespace-nowrap transition-all ${
+                className={`flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-mono font-medium whitespace-nowrap transition-all ${
                   isActive
                     ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40'
                     : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
