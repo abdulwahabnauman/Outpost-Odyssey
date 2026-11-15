@@ -28,3 +28,7 @@ dist-ssr
 .env.production
 .env.local
 
+# Media & Launch Brag Artifacts
+brag-output/
+
+
