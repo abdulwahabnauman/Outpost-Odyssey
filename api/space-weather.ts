@@ -1,14 +1,4 @@
-import type { IncomingMessage, ServerResponse } from 'http';
-
-interface VercelRequest extends IncomingMessage {
-  query: Record<string, string | string[]>;
-}
-
-interface VercelResponse extends ServerResponse {
-  status: (code: number) => VercelResponse;
-  json: (body: unknown) => void;
-  send: (body: string) => void;
-}
+import type { VercelRequest, VercelResponse } from '@vercel/node';
 
 // In-memory cache for serverless environment
 let cache: {
