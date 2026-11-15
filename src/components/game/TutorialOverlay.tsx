@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useGameStore } from '../../store/gameStore';
 import { Button } from '../common/Button';
+import { soundFx } from '../../services/audioService';
 
 export const TutorialOverlay: React.FC = () => {
   const { isTutorialActive, tutorialStep, nextTutorialStep, skipTutorial } = useGameStore();
@@ -74,7 +75,10 @@ export const TutorialOverlay: React.FC = () => {
           </div>
 
           <button
-            onClick={skipTutorial}
+            onClick={() => {
+              soundFx.playClick();
+              skipTutorial();
+            }}
             className="text-xs text-slate-400 hover:text-slate-200 font-mono px-2 py-1 rounded hover:bg-slate-800"
           >
             Skip Tutorial
