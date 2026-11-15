@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Wrench,
   FlaskConical,
@@ -68,6 +68,54 @@ export const GameplayPage: React.FC = () => {
     setIsBuildingPanelOpen(true);
   };
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Ignore keystrokes inside form inputs
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes((e.target as HTMLElement)?.tagName)) {
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        setIsBuildingPanelOpen(false);
+        setIsDecisionModalOpen(false);
+        setIsResearchPanelOpen(false);
+        setIsCrewPanelOpen(false);
+        setIsDebriefOpen(false);
+        return;
+      }
+
+      if (e.key === ' ' || e.code === 'Space') {
+        e.preventDefault();
+        if (isDebriefOpen) {
+          setIsDebriefOpen(false);
+        } else if (!isGameOver && !isVictory) {
+          handleAdvanceDay();
+        }
+        return;
+      }
+
+      if (e.key === 'b' || e.key === 'B') {
+        e.preventDefault();
+        setIsBuildingPanelOpen((prev) => !prev);
+      } else if (e.key === 'r' || e.key === 'R') {
+        e.preventDefault();
+        setIsResearchPanelOpen((prev) => !prev);
+      } else if (e.key === 'c' || e.key === 'C') {
+        e.preventDefault();
+        setIsCrewPanelOpen((prev) => !prev);
+      } else if (e.key === 'd' || e.key === 'D') {
+        e.preventDefault();
+        setIsDecisionModalOpen((prev) => !prev);
+      } else if (e.key === 'l' || e.key === 'L') {
+        e.preventDefault();
+        setIsLogOpen((prev) => !prev);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isDebriefOpen, isGameOver, isVictory, currentDay]);
+
   return (
     <div className="w-full min-h-screen bg-space-950 flex flex-col pb-12">
       {/* Resource Header Bar */}
@@ -135,7 +183,8 @@ export const GameplayPage: React.FC = () => {
                   onClick={handleOpenBuildMenu}
                   icon={<Wrench className="w-4 h-4 text-amber-400" />}
                 >
-                  Construct / Upgrade
+                  <span>Construct</span>
+                  <kbd className="hidden sm:inline-block ml-1 px-1 py-0.2 rounded bg-black/40 border border-slate-700 text-[10px] text-slate-400 font-mono">B</kbd>
                 </Button>
 
                 <Button
@@ -144,7 +193,8 @@ export const GameplayPage: React.FC = () => {
                   onClick={() => setIsResearchPanelOpen(true)}
                   icon={<FlaskConical className="w-4 h-4 text-purple-400" />}
                 >
-                  Research Lab
+                  <span>Research</span>
+                  <kbd className="hidden sm:inline-block ml-1 px-1 py-0.2 rounded bg-black/40 border border-slate-700 text-[10px] text-slate-400 font-mono">R</kbd>
                 </Button>
 
                 <Button
@@ -153,7 +203,8 @@ export const GameplayPage: React.FC = () => {
                   onClick={() => setIsCrewPanelOpen(true)}
                   icon={<Users className="w-4 h-4 text-sky-400" />}
                 >
-                  Crew Manifest
+                  <span>Crew</span>
+                  <kbd className="hidden sm:inline-block ml-1 px-1 py-0.2 rounded bg-black/40 border border-slate-700 text-[10px] text-slate-400 font-mono">C</kbd>
                 </Button>
 
                 <Button
@@ -162,7 +213,8 @@ export const GameplayPage: React.FC = () => {
                   onClick={() => setIsDecisionModalOpen(true)}
                   icon={<Compass className="w-4 h-4 text-emerald-400" />}
                 >
-                  Strategic Directives
+                  <span>Directives</span>
+                  <kbd className="hidden sm:inline-block ml-1 px-1 py-0.2 rounded bg-black/40 border border-slate-700 text-[10px] text-slate-400 font-mono">D</kbd>
                 </Button>
               </div>
 
@@ -174,7 +226,8 @@ export const GameplayPage: React.FC = () => {
                 disabled={isGameOver || isVictory}
                 icon={<Play className="w-4 h-4 fill-current" />}
               >
-                End Day {currentDay}
+                <span>End Sol {currentDay}</span>
+                <kbd className="hidden md:inline-block ml-1.5 px-1.5 py-0.2 rounded bg-black/30 border border-white/20 text-[10px] font-mono">Space</kbd>
               </Button>
             </div>
 
