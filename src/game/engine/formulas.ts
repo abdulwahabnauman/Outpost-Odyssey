@@ -1,6 +1,7 @@
 import {
   GameResources,
   BuildingState,
+  BuildingCondition,
   GameEvent,
   DestinationId,
   Difficulty,
@@ -275,7 +276,7 @@ export function calculateDailySimulation(input: DailySimulationInput): DailySimu
       wear += 4.0;
     }
     const newHealth = Math.max(0, Math.round(b.health - wear));
-    const condition =
+    const condition: BuildingCondition =
       newHealth > 75 ? 'optimal' : newHealth > 40 ? 'operational' : newHealth > 0 ? 'damaged' : 'offline';
 
     return {

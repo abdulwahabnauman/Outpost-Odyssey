@@ -137,3 +137,4 @@ export function calculateMissionScore(input: ScoreInput): MissionSummary {
     lessonsLearned,
   };
 }
+

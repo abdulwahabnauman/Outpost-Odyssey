@@ -215,3 +215,4 @@ export interface GameSettings {
   difficulty: Difficulty;
   highContrast: boolean;
 }
+

@@ -74,3 +74,4 @@ export const RESEARCH_TOPICS: ResearchTopic[] = [
     unlockedBuilding: 'water_recycler',
   },
 ];
+

@@ -24,7 +24,6 @@ export const Navbar: React.FC = () => {
     updateSettings,
     spaceWeather,
     currentDay,
-    missionTitle,
     isGameOver,
     isVictory,
   } = useGameStore();

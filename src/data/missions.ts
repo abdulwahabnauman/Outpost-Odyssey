@@ -493,3 +493,4 @@ export const FREE_PLAY_CONFIG = {
     hard: { oxygen: 80, water: 80, food: 70, power: 80, supplies: 40, research: 0 },
   },
 };
+

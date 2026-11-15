@@ -10,7 +10,6 @@ import {
   Radio,
   HeartPulse,
   Home,
-  CheckCircle,
   AlertTriangle,
   PowerOff,
   Zap,
@@ -28,7 +27,7 @@ export const OutpostCanvas: React.FC<OutpostCanvasProps> = ({
   onSelectBuilding,
   onOpenBuildMenu,
 }) => {
-  const { destination, buildings, activeEvents, currentDay } = useGameStore();
+  const { destination, buildings, activeEvents } = useGameStore();
   const [hoveredBuilding, setHoveredBuilding] = useState<BuildingState | null>(null);
 
   const isMars = destination === 'mars';

@@ -68,3 +68,4 @@ export interface OsdrResearchCard {
   gameApplication: string;
   sourceUrl: string;
 }
+

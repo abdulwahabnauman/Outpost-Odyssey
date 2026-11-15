@@ -10,7 +10,6 @@ import {
   FlaskConical,
   Calendar,
   Play,
-  RotateCcw,
 } from 'lucide-react';
 import { useGameStore } from '../../store/gameStore';
 import { ProgressBar } from '../common/ProgressBar';
@@ -23,7 +22,6 @@ export const ResourceBar: React.FC = () => {
     currentDay,
     targetDays,
     destination,
-    mode,
     difficulty,
     advanceDay,
     isGameOver,

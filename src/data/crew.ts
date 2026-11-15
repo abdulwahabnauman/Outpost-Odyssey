@@ -46,3 +46,4 @@ export const INITIAL_CREW: CrewMember[] = [
     specialAbility: 'Cellular Recovery: Accelerates crew health regeneration when Medical Bay is powered.',
   },
 ];
+

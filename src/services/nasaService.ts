@@ -109,3 +109,4 @@ export async function fetchSpaceWeather(): Promise<SpaceWeatherBriefing> {
     return FALLBACK_SPACE_WEATHER;
   }
 }
+

@@ -144,3 +144,4 @@ describe('Simulation Engine - Resource Calculations', () => {
     expect(researchedResult.summary.powerGenerated).toBeGreaterThan(unresearchedResult.summary.powerGenerated);
   });
 });
+

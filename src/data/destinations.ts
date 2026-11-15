@@ -69,3 +69,4 @@ export const DESTINATIONS: Record<DestinationId, DestinationData> = {
     bgGradient: 'from-slate-950 via-stone-900 to-orange-950',
   },
 };
+

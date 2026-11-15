@@ -406,3 +406,4 @@ export function createInitialBuilding(type: BuildingType, level: number = 1): Bu
     educationalFact: blueprint.educationalFact,
   };
 }
+

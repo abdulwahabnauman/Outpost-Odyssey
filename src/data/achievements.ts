@@ -74,3 +74,4 @@ export const INITIAL_ACHIEVEMENTS: Achievement[] = [
     unlocked: false,
   },
 ];
+

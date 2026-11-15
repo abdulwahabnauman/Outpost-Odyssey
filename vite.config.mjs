@@ -1,21 +1,23 @@
-import { defineConfig, Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import type { IncomingMessage, ServerResponse } from 'http';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const defineConfig = (config) => config;
 
 // Dev middleware to serve /api/space-weather locally matching Vercel serverless behavior
-function devSpaceWeatherPlugin(): Plugin {
+function devSpaceWeatherPlugin() {
   return {
     name: 'dev-space-weather-api',
     configureServer(server) {
-      server.middlewares.use(async (req: IncomingMessage, res: ServerResponse, next: () => void) => {
+      server.middlewares.use(async (req, res, next) => {
         if (req.url && req.url.startsWith('/api/space-weather')) {
           try {
-            // Dynamically import API handler in ESM
             const { default: handler } = await server.ssrLoadModule('/api/space-weather.ts');
-            // Adapt incoming request to minimal Vercel handler contract
             const urlObj = new URL(req.url, 'http://localhost');
-            const query: Record<string, string> = {};
+            const query = {};
             urlObj.searchParams.forEach((val, key) => { query[key] = val; });
 
             const vercelReq = {
@@ -26,19 +28,19 @@ function devSpaceWeatherPlugin(): Plugin {
             };
 
             const vercelRes = {
-              status(code: number) {
+              status(code) {
                 res.statusCode = code;
                 return this;
               },
-              setHeader(k: string, v: string) {
+              setHeader(k, v) {
                 res.setHeader(k, v);
                 return this;
               },
-              json(body: unknown) {
+              json(body) {
                 res.setHeader('Content-Type', 'application/json');
                 res.end(JSON.stringify(body));
               },
-              send(body: string) {
+              send(body) {
                 res.end(body);
               }
             };

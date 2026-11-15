@@ -176,3 +176,4 @@ export function generateDailyEvent(
     resolved: false,
   };
 }
+

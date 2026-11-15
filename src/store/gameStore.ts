@@ -17,7 +17,7 @@ import {
 } from '../types/game';
 import { SpaceWeatherBriefing } from '../types/nasa';
 import { BUILDING_BLUEPRINTS, createInitialBuilding } from '../data/buildings';
-import { CAMPAIGN_MISSIONS, CHALLENGE_MISSIONS, MissionDefinition } from '../data/missions';
+import { CAMPAIGN_MISSIONS, CHALLENGE_MISSIONS } from '../data/missions';
 import { INITIAL_CREW } from '../data/crew';
 import { RESEARCH_TOPICS } from '../data/research';
 import { INITIAL_ACHIEVEMENTS } from '../data/achievements';
@@ -503,7 +503,6 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     const nextDecision = getDailyDecision(nextDay);
 
     // 5. Update objectives
-    let mandatoryFailed = false;
     const updatedObjectives = state.objectives.map((obj) => {
       let currentVal = obj.currentValue;
 
@@ -531,7 +530,6 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     });
 
     // Check survival objective specifically
-    const survivalObj = updatedObjectives.find((o) => o.type === 'survival');
     const hasSurvivedTargetDays = nextDay > state.targetDays;
 
     // 6. Handle critical failure

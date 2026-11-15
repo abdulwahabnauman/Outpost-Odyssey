@@ -87,3 +87,4 @@ describe('Mission Scoring Calculator', () => {
     expect(summary.score).toBeLessThan(500);
   });
 });
+
