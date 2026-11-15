@@ -9,6 +9,7 @@ import { useGameStore } from '../../store/gameStore';
 import { CAMPAIGN_MISSIONS } from '../../data/missions';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
+import { soundFx } from '../../services/audioService';
 
 export const CampaignPage: React.FC = () => {
   const { campaignProgress, startCampaignMission } = useGameStore();
@@ -113,7 +114,10 @@ export const CampaignPage: React.FC = () => {
                       variant={isMoon ? 'lunar' : 'mars'}
                       size="md"
                       className="w-full"
-                      onClick={() => startCampaignMission(mission.id)}
+                      onClick={() => {
+                        soundFx.playClick();
+                        startCampaignMission(mission.id);
+                      }}
                       icon={isCompleted ? <CheckCircle className="w-4 h-4" /> : <Play className="w-4 h-4 fill-current" />}
                     >
                       {isCompleted ? 'Replay Mission' : 'Commence Mission'}

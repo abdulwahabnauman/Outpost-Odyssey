@@ -11,6 +11,7 @@ import { useGameStore } from '../../store/gameStore';
 import { CHALLENGE_MISSIONS } from '../../data/missions';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
+import { soundFx } from '../../services/audioService';
 
 export const ChallengesPage: React.FC = () => {
   const { startChallenge } = useGameStore();
@@ -109,7 +110,10 @@ export const ChallengesPage: React.FC = () => {
                     variant={isMoon ? 'lunar' : 'mars'}
                     size="md"
                     className="w-full"
-                    onClick={() => startChallenge(ch.id)}
+                    onClick={() => {
+                      soundFx.playClick();
+                      startChallenge(ch.id);
+                    }}
                     icon={<Play className="w-4 h-4 fill-current" />}
                   >
                     Accept Challenge ({ch.durationDays} Days)

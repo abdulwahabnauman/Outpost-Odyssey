@@ -8,6 +8,7 @@ import { useGameStore } from '../../store/gameStore';
 import { Modal } from '../common/Modal';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
+import { soundFx } from '../../services/audioService';
 
 interface ResearchPanelProps {
   isOpen: boolean;
@@ -81,7 +82,10 @@ export const ResearchPanel: React.FC<ResearchPanelProps> = ({ isOpen, onClose })
                       variant={isMars ? 'mars' : 'lunar'}
                       size="sm"
                       disabled={!canAfford}
-                      onClick={() => conductResearch(topic.id)}
+                      onClick={() => {
+                        soundFx.playResearchUnlock();
+                        conductResearch(topic.id);
+                      }}
                     >
                       Research ({topic.cost} SCI)
                     </Button>

@@ -86,13 +86,13 @@ export const OutpostCanvas: React.FC<OutpostCanvasProps> = ({
         <div className="absolute top-8 right-10 flex flex-col items-center pointer-events-none">
           {isMars ? (
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-stone-700 border border-stone-500 shadow-[0_0_15px_rgba(214,211,209,0.2)] flex items-center justify-center text-[9px] font-mono text-stone-300">
+              <div className="w-9 h-9 rounded-full bg-stone-700 border border-stone-500 shadow-[0_0_20px_rgba(214,211,209,0.3)] flex items-center justify-center text-[9px] font-mono text-stone-200">
                 Phobos
               </div>
             </div>
           ) : (
             <div className="flex flex-col items-center">
-              <div className="w-14 h-14 rounded-full bg-gradient-to-tr from-blue-700 via-sky-400 to-emerald-300 shadow-[0_0_25px_rgba(56,189,248,0.5)] border border-sky-300/60 relative overflow-hidden">
+              <div className="w-14 h-14 rounded-full bg-gradient-to-tr from-blue-700 via-sky-400 to-emerald-300 shadow-[0_0_25px_rgba(56,189,248,0.5)] border border-sky-300/60 relative overflow-hidden animate-pulse-slow">
                 <div className="absolute inset-0 bg-white/20 rounded-full transform -rotate-45 translate-x-2" />
               </div>
               <span className="text-[10px] font-mono text-sky-300 mt-1 uppercase tracking-wider font-bold">
@@ -100,6 +100,14 @@ export const OutpostCanvas: React.FC<OutpostCanvasProps> = ({
               </span>
             </div>
           )}
+        </div>
+
+        {/* Orbiting Station / Satellite Flyby */}
+        <div className="absolute top-14 left-0 w-full overflow-hidden pointer-events-none opacity-60">
+          <div className="inline-flex items-center gap-1.5 text-[9px] font-mono text-sky-300/80 animate-[float_8s_ease-in-out_infinite] translate-x-24">
+            <span className="w-1.5 h-1.5 rounded-full bg-sky-400 animate-ping" />
+            <span>{isMars ? 'MRO Orbiter' : 'Lunar Gateway Station'} [ALT: 420km]</span>
+          </div>
         </div>
 
         {/* Solar Radiation Storm Visual Aura */}
@@ -121,12 +129,12 @@ export const OutpostCanvas: React.FC<OutpostCanvasProps> = ({
       >
         <defs>
           <linearGradient id="lunarTerrain" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#1e293b" />
-            <stop offset="100%" stop-color="#090d16" />
+            <stop offset="0%" stopColor="#1e293b" />
+            <stop offset="100%" stopColor="#090d16" />
           </linearGradient>
           <linearGradient id="marsTerrain" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#431407" />
-            <stop offset="100%" stop-color="#1a0604" />
+            <stop offset="0%" stopColor="#431407" />
+            <stop offset="100%" stopColor="#1a0604" />
           </linearGradient>
         </defs>
         {/* Background Ridge */}

@@ -8,6 +8,7 @@ import { DESTINATIONS } from '../../data/destinations';
 import { DestinationId, Difficulty } from '../../types/game';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
+import { soundFx } from '../../services/audioService';
 
 export const DestinationPage: React.FC = () => {
   const { startCampaignMission, startFreePlay } = useGameStore();
@@ -56,7 +57,10 @@ export const DestinationPage: React.FC = () => {
             return (
               <div
                 key={id}
-                onClick={() => setSelectedDestination(id)}
+                onClick={() => {
+                  soundFx.playClick();
+                  setSelectedDestination(id);
+                }}
                 className={`p-6 rounded-3xl border cursor-pointer transition-all duration-300 relative overflow-hidden flex flex-col justify-between space-y-6 ${
                   isSelected
                     ? isMoon

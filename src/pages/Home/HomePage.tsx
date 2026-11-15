@@ -8,19 +8,24 @@ import {
   Sparkles,
   Sun,
   ChevronRight,
+  Shield,
+  Activity,
+  Globe,
 } from 'lucide-react';
 import { useGameStore } from '../../store/gameStore';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
 import { StorageService } from '../../services/storageService';
+import { soundFx } from '../../services/audioService';
 
 export const HomePage: React.FC = () => {
-  const { setView, startTutorial, continueSavedMission, spaceWeather } = useGameStore();
+  const { setView, startTutorial, continueSavedMission, spaceWeather, achievements } = useGameStore();
   const hasSavedGame = StorageService.hasSavedMission();
   const savedMission = StorageService.loadActiveMission();
+  const unlockedAchievementsCount = achievements.filter((a) => a.unlocked).length;
 
   return (
-    <div className="w-full min-h-screen bg-space-950 text-slate-100 flex flex-col">
+    <div className="w-full min-h-screen bg-space-950 text-slate-100 flex flex-col starfield-bg">
       {/* Hero Section */}
       <section className="relative overflow-hidden pt-12 pb-20 sm:pt-20 sm:pb-28">
         {/* Glow Gradients */}
@@ -29,7 +34,7 @@ export const HomePage: React.FC = () => {
 
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 text-center space-y-8">
           {/* Top NASA Badge */}
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/80 border border-sky-500/30 text-xs font-mono text-sky-300 shadow-[0_0_15px_rgba(56,189,248,0.2)]">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/80 border border-sky-500/30 text-xs font-mono text-sky-300 shadow-[0_0_20px_rgba(56,189,248,0.25)] backdrop-blur-md">
             <Sparkles className="w-3.5 h-3.5 text-sky-400" />
             <span>NASA Space Apps Challenge 2026 • Junior Astronaut Mission Trainer</span>
           </div>
@@ -53,7 +58,10 @@ export const HomePage: React.FC = () => {
               <Button
                 variant="lunar"
                 size="lg"
-                onClick={() => continueSavedMission()}
+                onClick={() => {
+                  soundFx.playClick();
+                  continueSavedMission();
+                }}
                 icon={<Play className="w-5 h-5 fill-current" />}
               >
                 Continue Mission ({savedMission.destination === 'moon' ? 'Moon' : 'Mars'} • Sol {savedMission.currentDay})
@@ -63,7 +71,10 @@ export const HomePage: React.FC = () => {
             <Button
               variant="mars"
               size="lg"
-              onClick={() => setView('destinations')}
+              onClick={() => {
+                soundFx.playClick();
+                setView('destinations');
+              }}
               icon={<Compass className="w-5 h-5" />}
             >
               Start New Outpost
@@ -72,44 +83,97 @@ export const HomePage: React.FC = () => {
             <Button
               variant="secondary"
               size="lg"
-              onClick={startTutorial}
+              onClick={() => {
+                soundFx.playClick();
+                startTutorial();
+              }}
               icon={<Rocket className="w-5 h-5 text-sky-400" />}
             >
               Junior Astronaut Tutorial
             </Button>
           </div>
 
-          {/* Live NASA Space Weather Banner */}
-          <div className="max-w-2xl mx-auto p-3.5 rounded-2xl bg-space-900/80 border border-slate-800 backdrop-blur-md flex flex-col sm:flex-row items-center justify-between gap-3 text-left">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-xl bg-amber-950/60 border border-amber-500/30 text-amber-400">
-                <Sun className="w-5 h-5" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs font-bold text-slate-200 uppercase">
-                    NASA DONKI Heliophysics Telemetry
-                  </span>
-                  <Badge variant="cyan" size="sm">
-                    {spaceWeather.status.replace('_', ' ')}
-                  </Badge>
+          {/* Live NASA Space Weather Banner & Quick Stats */}
+          <div className="max-w-3xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-3 text-left">
+            {/* Live Weather Card */}
+            <div className="md:col-span-2 p-3.5 rounded-2xl bg-space-900/80 border border-slate-800/80 backdrop-blur-md flex items-center justify-between gap-3 hud-corner">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-xl bg-amber-950/60 border border-amber-500/30 text-amber-400">
+                  <Sun className="w-5 h-5" />
                 </div>
-                <p className="text-xs text-slate-400 font-sans mt-0.5">
-                  Solar Activity: <strong className="text-amber-400 uppercase">{spaceWeather.calculatedHazardLevel}</strong> • {spaceWeather.educationalSummary}
-                </p>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-xs font-bold text-slate-200 uppercase">
+                      NASA Heliophysics Telemetry
+                    </span>
+                    <Badge variant="cyan" size="sm">
+                      {spaceWeather.status.replace('_', ' ')}
+                    </Badge>
+                  </div>
+                  <p className="text-xs text-slate-400 font-sans mt-0.5">
+                    Solar Activity: <strong className="text-amber-400 uppercase">{spaceWeather.calculatedHazardLevel}</strong> • {spaceWeather.educationalSummary}
+                  </p>
+                </div>
               </div>
+
+              <button
+                onClick={() => {
+                  soundFx.playClick();
+                  setView('science');
+                }}
+                className="text-xs font-mono text-sky-400 hover:text-sky-300 font-bold inline-flex items-center gap-1 flex-shrink-0"
+              >
+                <span>Live Data</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
             </div>
 
-            <button
-              onClick={() => setView('science')}
-              className="text-xs font-mono text-sky-400 hover:text-sky-300 font-bold inline-flex items-center gap-1 flex-shrink-0"
+            {/* Astronaut Career Stat Pill */}
+            <div
+              onClick={() => {
+                soundFx.playClick();
+                setView('achievements');
+              }}
+              className="p-3.5 rounded-2xl bg-space-900/80 border border-slate-800/80 backdrop-blur-md flex items-center justify-between cursor-pointer hover:border-amber-500/40 transition-colors"
             >
-              <span>Explore Data</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </button>
+              <div className="flex items-center gap-2.5">
+                <div className="p-2 rounded-xl bg-amber-950/40 border border-amber-500/30 text-amber-400">
+                  <Trophy className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="text-[10px] font-mono text-slate-400 uppercase">Honors & Pins</div>
+                  <div className="font-mono font-bold text-sm text-slate-200">
+                    {unlockedAchievementsCount} / {achievements.length} Badges
+                  </div>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-slate-500" />
+            </div>
           </div>
         </div>
       </section>
+
+      {/* Telemetry Ticker Strip */}
+      <div className="w-full border-y border-slate-800/80 bg-space-900/60 backdrop-blur-sm py-2 px-4 overflow-hidden">
+        <div className="max-w-6xl mx-auto flex items-center justify-between text-[11px] font-mono text-slate-400 gap-4 overflow-x-auto">
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <Activity className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
+            <span>MISSION CLOCK: <strong>NOMINAL</strong></span>
+          </div>
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <Globe className="w-3.5 h-3.5 text-sky-400" />
+            <span>TARGET DESTINATIONS: <strong>LUNA & MARS</strong></span>
+          </div>
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <Shield className="w-3.5 h-3.5 text-amber-400" />
+            <span>CLOSED-LOOP ECLSS: <strong>OXYGEN + WATER RECYCLING</strong></span>
+          </div>
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <Sun className="w-3.5 h-3.5 text-orange-400" />
+            <span>DONKI SPACE WEATHER FEED: <strong>CONNECTED</strong></span>
+          </div>
+        </div>
+      </div>
 
       {/* Feature Showcase Grid */}
       <section className="py-12 border-t border-slate-900 bg-space-900/30">
@@ -126,8 +190,11 @@ export const HomePage: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Card 1: Two Worlds */}
             <div
-              onClick={() => setView('destinations')}
-              className="p-6 rounded-2xl bg-space-950/80 border border-slate-800 hover:border-sky-500/40 cursor-pointer group transition-all space-y-3"
+              onClick={() => {
+                soundFx.playClick();
+                setView('destinations');
+              }}
+              className="p-6 rounded-2xl bg-space-950/80 border border-slate-800 hover:border-sky-500/40 cursor-pointer group transition-all space-y-3 hud-corner"
             >
               <div className="w-12 h-12 rounded-xl bg-sky-950/70 border border-sky-500/30 flex items-center justify-center text-sky-400 group-hover:scale-110 transition-transform">
                 <Compass className="w-6 h-6" />
@@ -145,8 +212,11 @@ export const HomePage: React.FC = () => {
 
             {/* Card 2: Campaign Mode */}
             <div
-              onClick={() => setView('campaign')}
-              className="p-6 rounded-2xl bg-space-950/80 border border-slate-800 hover:border-amber-500/40 cursor-pointer group transition-all space-y-3"
+              onClick={() => {
+                soundFx.playClick();
+                setView('campaign');
+              }}
+              className="p-6 rounded-2xl bg-space-950/80 border border-slate-800 hover:border-amber-500/40 cursor-pointer group transition-all space-y-3 hud-corner"
             >
               <div className="w-12 h-12 rounded-xl bg-amber-950/70 border border-amber-500/30 flex items-center justify-center text-amber-400 group-hover:scale-110 transition-transform">
                 <Trophy className="w-6 h-6" />
@@ -164,8 +234,11 @@ export const HomePage: React.FC = () => {
 
             {/* Card 3: NASA Open Data */}
             <div
-              onClick={() => setView('science')}
-              className="p-6 rounded-2xl bg-space-950/80 border border-slate-800 hover:border-purple-500/40 cursor-pointer group transition-all space-y-3"
+              onClick={() => {
+                soundFx.playClick();
+                setView('science');
+              }}
+              className="p-6 rounded-2xl bg-space-950/80 border border-slate-800 hover:border-purple-500/40 cursor-pointer group transition-all space-y-3 hud-corner"
             >
               <div className="w-12 h-12 rounded-xl bg-purple-950/70 border border-purple-500/30 flex items-center justify-center text-purple-400 group-hover:scale-110 transition-transform">
                 <Sparkles className="w-6 h-6" />
@@ -201,10 +274,24 @@ export const HomePage: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-3">
-              <Button variant="mars" size="md" onClick={() => setView('challenges')}>
+              <Button
+                variant="mars"
+                size="md"
+                onClick={() => {
+                  soundFx.playClick();
+                  setView('challenges');
+                }}
+              >
                 Play Challenges
               </Button>
-              <Button variant="secondary" size="md" onClick={() => setView('destinations')}>
+              <Button
+                variant="secondary"
+                size="md"
+                onClick={() => {
+                  soundFx.playClick();
+                  setView('destinations');
+                }}
+              >
                 Free Play Sandbox
               </Button>
             </div>

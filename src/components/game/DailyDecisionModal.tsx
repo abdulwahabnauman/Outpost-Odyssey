@@ -9,6 +9,7 @@ import { useGameStore } from '../../store/gameStore';
 import { Modal } from '../common/Modal';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
+import { soundFx } from '../../services/audioService';
 
 interface DailyDecisionModalProps {
   isOpen: boolean;
@@ -77,6 +78,7 @@ export const DailyDecisionModal: React.FC<DailyDecisionModalProps> = ({
               <div
                 key={option.id}
                 onClick={() => {
+                  soundFx.playClick();
                   chooseDecisionOption(activeDecision.id, option.id);
                 }}
                 className={`p-4 rounded-xl border text-left cursor-pointer transition-all duration-200 group relative ${

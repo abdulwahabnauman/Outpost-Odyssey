@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Wind,
   Sun,
@@ -21,6 +21,7 @@ import { BuildingState, BuildingType } from '../../types/game';
 import { Modal } from '../common/Modal';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
+import { soundFx } from '../../services/audioService';
 
 interface BuildingPanelProps {
   isOpen: boolean;
@@ -43,10 +44,18 @@ export const BuildingPanel: React.FC<BuildingPanelProps> = ({
     destination,
   } = useGameStore();
 
-  const [activeTab, setActiveTab] = useState<'inspect' | 'construct'>(
-    selectedBuilding ? 'inspect' : 'construct'
-  );
+  const [activeTab, setActiveTab] = useState<'inspect' | 'construct'>('construct');
+  const [inspectedBuildingId, setInspectedBuildingId] = useState<string | null>(null);
   const [selectedConstructType, setSelectedConstructType] = useState<BuildingType>('life_support');
+
+  useEffect(() => {
+    if (selectedBuilding) {
+      setInspectedBuildingId(selectedBuilding.id);
+      setActiveTab('inspect');
+    } else {
+      setActiveTab('construct');
+    }
+  }, [selectedBuilding, isOpen]);
 
   const isMars = destination === 'mars';
   const blueprintKeys = Object.keys(BUILDING_BLUEPRINTS) as BuildingType[];
@@ -77,7 +86,9 @@ export const BuildingPanel: React.FC<BuildingPanelProps> = ({
   };
 
   const activeInspectBuilding =
-    selectedBuilding || (buildings.length > 0 ? buildings[0] : null);
+    buildings.find((b) => b.id === inspectedBuildingId) ||
+    selectedBuilding ||
+    (buildings.length > 0 ? buildings[0] : null);
 
   const activeBlueprint = BUILDING_BLUEPRINTS[selectedConstructType];
   const canAffordConstruct = resources.supplies.current >= activeBlueprint.baseCost.supplies;
@@ -258,6 +269,7 @@ export const BuildingPanel: React.FC<BuildingPanelProps> = ({
                 size="md"
                 disabled={!canAffordConstruct}
                 onClick={() => {
+                  soundFx.playConstruct();
                   constructBuilding(activeBlueprint.type);
                   onClose();
                 }}
@@ -278,7 +290,8 @@ export const BuildingPanel: React.FC<BuildingPanelProps> = ({
               <button
                 key={b.id}
                 onClick={() => {
-                  useGameStore.setState({ selectedBuilding: b } as any);
+                  soundFx.playClick();
+                  setInspectedBuildingId(b.id);
                 }}
                 className={`px-3 py-2 rounded-xl border flex items-center gap-2 flex-shrink-0 text-xs font-mono transition-all ${
                   activeInspectBuilding.id === b.id
@@ -326,7 +339,10 @@ export const BuildingPanel: React.FC<BuildingPanelProps> = ({
 
               {/* Power Toggle Button */}
               <button
-                onClick={() => toggleBuildingEnabled(activeInspectBuilding.id)}
+                onClick={() => {
+                  soundFx.playPowerClick();
+                  toggleBuildingEnabled(activeInspectBuilding.id);
+                }}
                 className={`p-2 rounded-xl border flex items-center gap-1.5 text-xs font-mono font-bold transition-all ${
                   activeInspectBuilding.enabled
                     ? 'bg-emerald-950/80 border-emerald-500/40 text-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.3)]'
@@ -389,7 +405,10 @@ export const BuildingPanel: React.FC<BuildingPanelProps> = ({
                 variant="secondary"
                 size="md"
                 disabled={!canAffordRepair}
-                onClick={() => repairBuilding(activeInspectBuilding.id)}
+                onClick={() => {
+                  soundFx.playConstruct();
+                  repairBuilding(activeInspectBuilding.id);
+                }}
                 icon={<Wrench className="w-4 h-4" />}
               >
                 Repair to 100% ({repairCost} MAT)
@@ -399,7 +418,10 @@ export const BuildingPanel: React.FC<BuildingPanelProps> = ({
                 variant={isMars ? 'mars' : 'lunar'}
                 size="md"
                 disabled={!canAffordUpgrade}
-                onClick={() => upgradeBuilding(activeInspectBuilding.id)}
+                onClick={() => {
+                  soundFx.playConstruct();
+                  upgradeBuilding(activeInspectBuilding.id);
+                }}
                 icon={<ArrowUpCircle className="w-4 h-4" />}
               >
                 Upgrade to L{activeInspectBuilding.level + 1} ({currentUpgradeCost} MAT)

@@ -9,6 +9,7 @@ import {
 import { useGameStore } from '../../store/gameStore';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
+import { soundFx } from '../../services/audioService';
 
 export const MissionReportPage: React.FC = () => {
   const {
@@ -21,16 +22,19 @@ export const MissionReportPage: React.FC = () => {
 
   useEffect(() => {
     if (missionSummary?.success) {
+      soundFx.playVictory();
       try {
         confetti({
-          particleCount: 100,
-          spread: 70,
+          particleCount: 120,
+          spread: 80,
           origin: { y: 0.6 },
           colors: ['#38bdf8', '#fb923c', '#10b981', '#f59e0b'],
         });
       } catch {
         // Ignore in environments without canvas
       }
+    } else if (missionSummary && !missionSummary.success) {
+      soundFx.playFailure();
     }
   }, [missionSummary]);
 
