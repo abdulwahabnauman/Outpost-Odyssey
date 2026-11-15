@@ -33,12 +33,12 @@ export const SciencePage: React.FC = () => {
         </div>
 
         {/* Science Tabs */}
-        <div className="flex items-center justify-center gap-3">
+        <div className="flex items-center justify-center gap-2 flex-wrap">
           <button
             onClick={() => setActiveTab('donki')}
-            className={`px-4 py-2 rounded-xl font-display text-xs font-bold transition-all ${
+            className={`px-3.5 py-1.5 rounded-lg font-mono text-xs font-semibold transition-all ${
               activeTab === 'donki'
-                ? 'bg-amber-500 text-slate-950 shadow-[0_0_15px_rgba(245,158,11,0.3)]'
+                ? 'bg-amber-500 text-slate-950 shadow-sm'
                 : 'bg-slate-900 border border-slate-800 text-slate-400 hover:text-white'
             }`}
           >
@@ -46,9 +46,9 @@ export const SciencePage: React.FC = () => {
           </button>
           <button
             onClick={() => setActiveTab('osdr')}
-            className={`px-4 py-2 rounded-xl font-display text-xs font-bold transition-all ${
+            className={`px-3.5 py-1.5 rounded-lg font-mono text-xs font-semibold transition-all ${
               activeTab === 'osdr'
-                ? 'bg-purple-500 text-slate-950 shadow-[0_0_15px_rgba(168,85,247,0.3)]'
+                ? 'bg-purple-500 text-slate-950 shadow-sm'
                 : 'bg-slate-900 border border-slate-800 text-slate-400 hover:text-white'
             }`}
           >
@@ -56,13 +56,13 @@ export const SciencePage: React.FC = () => {
           </button>
           <button
             onClick={() => setActiveTab('artemis')}
-            className={`px-4 py-2 rounded-xl font-display text-xs font-bold transition-all ${
+            className={`px-3.5 py-1.5 rounded-lg font-mono text-xs font-semibold transition-all ${
               activeTab === 'artemis'
-                ? 'bg-sky-500 text-slate-950 shadow-[0_0_15px_rgba(56,189,248,0.3)]'
+                ? 'bg-sky-500 text-slate-950 shadow-sm'
                 : 'bg-slate-900 border border-slate-800 text-slate-400 hover:text-white'
             }`}
           >
-            Artemis & Mars Missions
+            Artemis & Mars Exploration
           </button>
         </div>
 

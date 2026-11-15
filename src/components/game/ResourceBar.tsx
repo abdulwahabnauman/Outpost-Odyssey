@@ -31,19 +31,19 @@ export const ResourceBar: React.FC = () => {
   const isMars = destination === 'mars';
 
   return (
-    <div className="w-full bg-space-900/90 backdrop-blur-md border-b border-slate-800/80 p-3 sm:px-6">
-      <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+    <div className="w-full bg-space-900/95 backdrop-blur-md border-b border-slate-800/80 py-2 px-3 sm:px-6">
+      <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
         {/* Day & Destination Info */}
-        <div className="flex items-center justify-between lg:justify-start gap-3 sm:gap-4 flex-shrink-0">
+        <div className="flex items-center justify-between lg:justify-start gap-2.5 sm:gap-3 flex-shrink-0">
           <div className="flex items-center gap-2">
             <div
-              className={`p-2 rounded-xl flex items-center justify-center font-mono font-bold text-sm ${
+              className={`px-2.5 py-1.5 rounded-lg flex items-center justify-center font-mono font-bold text-xs ${
                 isMars
                   ? 'bg-orange-950/80 border border-orange-500/40 text-orange-400'
                   : 'bg-sky-950/80 border border-sky-500/40 text-sky-400'
               }`}
             >
-              <Calendar className="w-4 h-4 mr-1.5" />
+              <Calendar className="w-3.5 h-3.5 mr-1" />
               <span>
                 {isMars ? 'SOL' : 'DAY'} {currentDay}
                 <span className="text-slate-500 font-normal">/{targetDays}</span>
@@ -53,7 +53,7 @@ export const ResourceBar: React.FC = () => {
               <span className="font-display font-bold text-xs text-slate-100 uppercase tracking-wide">
                 {isMars ? 'Ares Settlement' : 'Artemis Base Alpha'}
               </span>
-              <div className="flex items-center gap-1.5 mt-0.5">
+              <div className="flex items-center gap-1 mt-0.5">
                 <Badge variant={isMars ? 'orange' : 'cyan'} size="sm">
                   {destination}
                 </Badge>
@@ -71,17 +71,17 @@ export const ResourceBar: React.FC = () => {
               size="sm"
               onClick={advanceDay}
               disabled={isGameOver || isVictory}
-              icon={<Play className="w-3.5 h-3.5 fill-current" />}
+              icon={<Play className="w-3 h-3 fill-current" />}
             >
               Next Day
             </Button>
           </div>
         </div>
 
-        {/* Essential 6 Resources Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2.5 sm:gap-4 flex-1">
+        {/* Essential 6 Resources Grid - Single crisp row on lg+ */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 flex-1">
           {/* Oxygen */}
-          <div className="bg-space-950/60 p-2 sm:p-2.5 rounded-xl border border-slate-800/60 hover:border-sky-500/30 transition-colors">
+          <div className="bg-space-950/80 p-1.5 sm:p-2 rounded-lg border border-slate-800/80 hover:border-slate-700 transition-colors">
             <ProgressBar
               label="Oxygen"
               current={resources.oxygen.current}
@@ -89,12 +89,13 @@ export const ResourceBar: React.FC = () => {
               unit="%"
               icon={<Wind className="w-3.5 h-3.5" />}
               netChange={resources.oxygen.netChange}
+              size="sm"
               tooltip="Breathable air. Consumed by crew, produced by Life Support (ECLSS)."
             />
           </div>
 
           {/* Water */}
-          <div className="bg-space-950/60 p-2 sm:p-2.5 rounded-xl border border-slate-800/60 hover:border-sky-500/30 transition-colors">
+          <div className="bg-space-950/80 p-1.5 sm:p-2 rounded-lg border border-slate-800/80 hover:border-slate-700 transition-colors">
             <ProgressBar
               label="Water"
               current={resources.water.current}
@@ -102,12 +103,13 @@ export const ResourceBar: React.FC = () => {
               unit="%"
               icon={<Droplets className="w-3.5 h-3.5" />}
               netChange={resources.water.netChange}
+              size="sm"
               tooltip="Hydration & greenhouse irrigation. Recycled by Water Recycler."
             />
           </div>
 
           {/* Food */}
-          <div className="bg-space-950/60 p-2 sm:p-2.5 rounded-xl border border-slate-800/60 hover:border-sky-500/30 transition-colors">
+          <div className="bg-space-950/80 p-1.5 sm:p-2 rounded-lg border border-slate-800/80 hover:border-slate-700 transition-colors">
             <ProgressBar
               label="Food"
               current={resources.food.current}
@@ -115,12 +117,13 @@ export const ResourceBar: React.FC = () => {
               unit="u"
               icon={<Sprout className="w-3.5 h-3.5" />}
               netChange={resources.food.netChange}
+              size="sm"
               tooltip="Daily astronaut nutrition rations. Cultivated in Greenhouses."
             />
           </div>
 
           {/* Power */}
-          <div className="bg-space-950/60 p-2 sm:p-2.5 rounded-xl border border-slate-800/60 hover:border-sky-500/30 transition-colors">
+          <div className="bg-space-950/80 p-1.5 sm:p-2 rounded-lg border border-slate-800/80 hover:border-slate-700 transition-colors">
             <ProgressBar
               label="Power"
               current={resources.power.current}
@@ -128,60 +131,63 @@ export const ResourceBar: React.FC = () => {
               unit="kWh"
               icon={<Zap className="w-3.5 h-3.5" />}
               netChange={resources.power.netChange}
+              size="sm"
               tooltip="Battery storage charge. Produced by Solar Panels, consumed by all systems."
             />
           </div>
 
           {/* Crew Health */}
-          <div className="bg-space-950/60 p-2 sm:p-2.5 rounded-xl border border-slate-800/60 hover:border-sky-500/30 transition-colors">
+          <div className="bg-space-950/80 p-1.5 sm:p-2 rounded-lg border border-slate-800/80 hover:border-slate-700 transition-colors">
             <ProgressBar
-              label="Crew Health"
+              label="Health"
               current={resources.crewHealth.current}
               max={resources.crewHealth.max}
               unit="%"
               icon={<HeartPulse className="w-3.5 h-3.5" />}
               netChange={resources.crewHealth.netChange}
+              size="sm"
               tooltip="Astronaut biological well-being. Maintained by Medical Bay and adequate life support."
             />
           </div>
 
           {/* Radiation Shield */}
-          <div className="bg-space-950/60 p-2 sm:p-2.5 rounded-xl border border-slate-800/60 hover:border-sky-500/30 transition-colors">
+          <div className="bg-space-950/80 p-1.5 sm:p-2 rounded-lg border border-slate-800/80 hover:border-slate-700 transition-colors">
             <ProgressBar
-              label="Shielding"
+              label="Shield"
               current={resources.radiationShield.current}
               max={resources.radiationShield.max}
               unit="%"
               icon={<ShieldCheck className="w-3.5 h-3.5" />}
               netChange={resources.radiationShield.netChange}
+              size="sm"
               tooltip="Regolith and magnetic shelter integrity against cosmic rays and solar flares."
             />
           </div>
         </div>
 
         {/* Secondary Resources & Advance Day Button (Desktop) */}
-        <div className="hidden lg:flex items-center gap-4 flex-shrink-0">
-          <div className="flex items-center gap-3 pr-2 border-r border-slate-800 font-mono text-xs">
-            <div className="flex items-center gap-1.5" title="Construction supplies for building and repairs">
-              <Wrench className="w-4 h-4 text-amber-400" />
+        <div className="hidden lg:flex items-center gap-3 flex-shrink-0">
+          <div className="flex items-center gap-2.5 pr-2 border-r border-slate-800 font-mono text-xs">
+            <div className="flex items-center gap-1" title="Construction supplies for building and repairs">
+              <Wrench className="w-3.5 h-3.5 text-amber-400" />
               <span className="font-bold text-slate-100">{resources.supplies.current}</span>
-              <span className="text-[10px] text-slate-500">MAT</span>
+              <span className="text-[9px] text-slate-500">MAT</span>
             </div>
-            <div className="flex items-center gap-1.5" title="Scientific research points to unlock new tech">
-              <FlaskConical className="w-4 h-4 text-purple-400" />
+            <div className="flex items-center gap-1" title="Scientific research points to unlock new tech">
+              <FlaskConical className="w-3.5 h-3.5 text-purple-400" />
               <span className="font-bold text-slate-100">{resources.researchPoints.current}</span>
-              <span className="text-[10px] text-slate-500">SCI</span>
+              <span className="text-[9px] text-slate-500">SCI</span>
             </div>
           </div>
 
           <Button
             variant={isMars ? 'mars' : 'lunar'}
-            size="md"
+            size="sm"
             onClick={advanceDay}
             disabled={isGameOver || isVictory}
-            icon={<Play className="w-4 h-4 fill-current" />}
+            icon={<Play className="w-3.5 h-3.5 fill-current" />}
           >
-            End Day {currentDay}
+            End Sol {currentDay}
           </Button>
         </div>
       </div>

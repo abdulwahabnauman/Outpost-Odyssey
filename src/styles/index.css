@@ -64,40 +64,15 @@
   background-size: 24px 24px, 48px 48px, 48px 48px;
 }
 
-/* Sci-fi HUD corners */
-.hud-corner {
-  position: relative;
-}
-.hud-corner::before,
-.hud-corner::after {
-  content: '';
-  position: absolute;
-  width: 8px;
-  height: 8px;
-  pointer-events: none;
-}
-.hud-corner::before {
-  top: 0;
-  left: 0;
-  border-top: 2px solid rgba(56, 189, 248, 0.6);
-  border-left: 2px solid rgba(56, 189, 248, 0.6);
-}
-.hud-corner::after {
-  bottom: 0;
-  right: 0;
-  border-bottom: 2px solid rgba(56, 189, 248, 0.6);
-  border-right: 2px solid rgba(56, 189, 248, 0.6);
-}
-
-/* Starfield twinkling points */
+/* Deep space subtle starfield background - taste calibrated */
 .starfield-bg {
+  background-color: #030712;
   background-image: 
-    radial-gradient(1px 1px at 25px 35px, #ffffff, rgba(0,0,0,0)),
-    radial-gradient(1.5px 1.5px at 120px 80px, #38bdf8, rgba(0,0,0,0)),
-    radial-gradient(1px 1px at 230px 180px, #ffffff, rgba(0,0,0,0)),
-    radial-gradient(2px 2px at 340px 60px, #fb923c, rgba(0,0,0,0)),
-    radial-gradient(1px 1px at 450px 220px, #ffffff, rgba(0,0,0,0)),
-    radial-gradient(1.5px 1.5px at 580px 140px, #e2e8f0, rgba(0,0,0,0));
+    radial-gradient(1px 1px at 40px 60px, rgba(255, 255, 255, 0.25), transparent),
+    radial-gradient(1px 1px at 150px 120px, rgba(255, 255, 255, 0.35), transparent),
+    radial-gradient(1px 1px at 280px 40px, rgba(255, 255, 255, 0.2), transparent),
+    radial-gradient(1px 1px at 420px 180px, rgba(255, 255, 255, 0.3), transparent),
+    radial-gradient(1px 1px at 560px 90px, rgba(255, 255, 255, 0.2), transparent);
   background-repeat: repeat;
   background-size: 600px 300px;
 }
