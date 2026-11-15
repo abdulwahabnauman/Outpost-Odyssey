@@ -96,6 +96,8 @@ export interface GameStoreState {
 
   chooseDecisionOption: (decisionId: string, optionId: string) => void;
   conductResearch: (researchId: string) => boolean;
+  resolveEvent: (eventId: string, costSupplies: number, costPower: number, resolutionMessage: string) => boolean;
+  conductSurveyExpedition: (surveyId: number, method: 'rover' | 'eva' | 'orbital', anomalyName: string, title: string) => boolean;
 
   updateSettings: (newSettings: Partial<GameSettings>) => void;
   resetAllProgress: () => void;
@@ -950,6 +952,109 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
           id: Math.random().toString(),
           day: state.currentDay,
           message: `RESEARCH UNLOCKED: ${topic.title}! ${topic.effectDescription}`,
+          type: 'success',
+        },
+        ...state.dailyLogs,
+      ],
+    });
+    return true;
+  },
+
+  resolveEvent: (eventId: string, costSupplies: number, costPower: number, resolutionMessage: string) => {
+    const state = get();
+    const evt = state.activeEvents.find((e) => e.id === eventId);
+    if (!evt || evt.resolved) return false;
+
+    if (state.resources.supplies.current < costSupplies || state.resources.power.current < costPower) {
+      soundFx.playAlert();
+      return false;
+    }
+
+    soundFx.playConstruct();
+
+    const updatedEvents = state.activeEvents.map((e) =>
+      e.id === eventId ? { ...e, resolved: true } : e
+    );
+
+    set({
+      resources: {
+        ...state.resources,
+        supplies: {
+          ...state.resources.supplies,
+          current: Math.max(0, state.resources.supplies.current - costSupplies),
+        },
+        power: {
+          ...state.resources.power,
+          current: Math.max(0, state.resources.power.current - costPower),
+        },
+      },
+      activeEvents: updatedEvents,
+      dailyLogs: [
+        {
+          id: Math.random().toString(),
+          day: state.currentDay,
+          message: `Crisis Mitigated: ${resolutionMessage}`,
+          type: 'success',
+        },
+        ...state.dailyLogs,
+      ],
+    });
+    return true;
+  },
+
+  conductSurveyExpedition: (_surveyId: number, method: 'rover' | 'eva' | 'orbital', anomalyName: string, title: string) => {
+    const state = get();
+    let sciReward = 8;
+    let suppliesReward = 0;
+    let powerCost = 0;
+    let oxygenCost = 0;
+    let logMsg = '';
+
+    if (method === 'rover') {
+      powerCost = 5;
+      if (state.resources.power.current < powerCost) {
+        soundFx.playAlert();
+        return false;
+      }
+      sciReward = 15;
+      suppliesReward = 2;
+      logMsg = `Dispatched autonomous surface rover to survey ${anomalyName} (${title}). Gathered +${sciReward} Scientific Points, +${suppliesReward} Materials (-${powerCost} kWh Power).`;
+      soundFx.playConstruct();
+    } else if (method === 'eva') {
+      oxygenCost = 6;
+      if (state.resources.oxygen.current < oxygenCost) {
+        soundFx.playAlert();
+        return false;
+      }
+      sciReward = 25;
+      suppliesReward = 5;
+      logMsg = `Astronaut crew executed surface EVA at ${anomalyName} (${title}). Harvested +${sciReward} Scientific Points, +${suppliesReward} Mineral Materials (-${oxygenCost} kg O₂).`;
+      soundFx.playResearchUnlock();
+    } else {
+      sciReward = 8;
+      logMsg = `Orbital remote sensors surveyed ${anomalyName} from orbit. Gathered +${sciReward} Scientific Telemetry.`;
+      soundFx.playClick();
+    }
+
+    const updatedRes = { ...state.resources };
+    if (powerCost > 0) {
+      updatedRes.power = { ...updatedRes.power, current: Math.max(0, updatedRes.power.current - powerCost) };
+    }
+    if (oxygenCost > 0) {
+      updatedRes.oxygen = { ...updatedRes.oxygen, current: Math.max(0, updatedRes.oxygen.current - oxygenCost) };
+    }
+    updatedRes.researchPoints = { ...updatedRes.researchPoints, current: updatedRes.researchPoints.current + sciReward };
+    if (suppliesReward > 0) {
+      updatedRes.supplies = { ...updatedRes.supplies, current: Math.min(updatedRes.supplies.max, updatedRes.supplies.current + suppliesReward) };
+    }
+
+    set({
+      resources: updatedRes,
+      dailyLogs: [
+        {
+          id: Math.random().toString(),
+          day: state.currentDay,
+          message: logMsg,
           type: 'success',
         },
         ...state.dailyLogs,

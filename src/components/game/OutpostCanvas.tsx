@@ -13,13 +13,17 @@ import {
   AlertTriangle,
   PowerOff,
   Zap,
-  Sparkles,
   Search,
   CheckCircle2,
   X,
+  Compass,
+  Shield,
+  Bot,
 } from 'lucide-react';
 import { useGameStore } from '../../store/gameStore';
 import { BuildingState, BuildingType } from '../../types/game';
+import { Button } from '../common/Button';
+import { Badge } from '../common/Badge';
 import { soundFx } from '../../services/audioService';
 
 interface OutpostCanvasProps {
@@ -31,10 +35,25 @@ export const OutpostCanvas: React.FC<OutpostCanvasProps> = ({
   onSelectBuilding,
   onOpenBuildMenu,
 }) => {
-  const { destination, buildings, activeEvents } = useGameStore();
+  const {
+    destination,
+    buildings,
+    activeEvents,
+    resources,
+    conductSurveyExpedition,
+    toggleBuildingEnabled,
+  } = useGameStore();
+
   const [hoveredBuilding, setHoveredBuilding] = useState<BuildingState | null>(null);
   const [scannedNodes, setScannedNodes] = useState<number[]>([]);
-  const [discoveryNote, setDiscoveryNote] = useState<{ title: string; note: string; bonus: string } | null>(null);
+  const [scannedMethods, setScannedMethods] = useState<Record<number, string>>({});
+  const [activeSurveyNode, setActiveSurveyNode] = useState<{
+    id: number;
+    label: string;
+    title: string;
+    note: string;
+  } | null>(null);
+  const [isRoverModalOpen, setIsRoverModalOpen] = useState(false);
 
   const isMars = destination === 'mars';
   const hasDustStorm = activeEvents.some((e) => !e.resolved && e.eventType === 'dust_storm');
@@ -50,7 +69,6 @@ export const OutpostCanvas: React.FC<OutpostCanvasProps> = ({
           label: 'Jezero Delta Sediments',
           title: 'NASA Mars 2020: River Delta Sediments',
           note: 'Perseverance rover confirmed fine-grained mudstones deposited by an ancient Martian lake, ideal for preserving microscopic biosignatures.',
-          bonus: '+10 Scientific Research Points',
         },
         {
           id: 2,
@@ -59,7 +77,6 @@ export const OutpostCanvas: React.FC<OutpostCanvasProps> = ({
           label: 'Subsurface Lava Tube',
           title: 'Volcanic Lava Tube Shelter',
           note: 'Underground basalt lava tubes provide 100% protection from cosmic rays, solar flares, and micrometeoroids without heavy regolith bagging.',
-          bonus: '+5 Construction Supplies',
         },
       ]
     : [
@@ -70,7 +87,6 @@ export const OutpostCanvas: React.FC<OutpostCanvasProps> = ({
           label: 'Shackleton Ice Deposit',
           title: 'NASA LCROSS: Permanently Shadowed Water Ice',
           note: 'Deep craters at the Lunar South Pole never receive direct sunlight, preserving billions of tons of ancient comet water ice.',
-          bonus: '+10 Scientific Research Points',
         },
         {
           id: 2,
@@ -79,40 +95,23 @@ export const OutpostCanvas: React.FC<OutpostCanvasProps> = ({
           label: 'Titanium-rich Ilmenite Bed',
           title: 'Lunar Regolith Oxygen Extraction',
           note: 'Ilmenite (FeTiO₃) minerals can be heated in an ISRU reactor with hydrogen to release pure breathable oxygen gas.',
-          bonus: '+5 Construction Supplies',
         },
       ];
 
-  const handleScanNode = (node: (typeof explorationNodes)[0]) => {
-    if (scannedNodes.includes(node.id)) return;
-    soundFx.playResearchUnlock();
-    setScannedNodes((prev) => [...prev, node.id]);
-    setDiscoveryNote({ title: node.title, note: node.note, bonus: node.bonus });
+  const handleSelectExpedition = (method: 'rover' | 'eva' | 'orbital') => {
+    if (!activeSurveyNode) return;
+    const success = conductSurveyExpedition(
+      activeSurveyNode.id,
+      method,
+      activeSurveyNode.label,
+      activeSurveyNode.title
+    );
 
-    // Grant bonus to store resources
-    useGameStore.setState((state) => {
-      if (node.bonus.includes('Scientific')) {
-        return {
-          resources: {
-            ...state.resources,
-            researchPoints: {
-              ...state.resources.researchPoints,
-              current: state.resources.researchPoints.current + 10,
-            },
-          },
-        };
-      } else {
-        return {
-          resources: {
-            ...state.resources,
-            supplies: {
-              ...state.resources.supplies,
-              current: state.resources.supplies.current + 5,
-            },
-          },
-        };
-      }
-    });
+    if (success) {
+      setScannedNodes((prev) => [...prev, activeSurveyNode.id]);
+      setScannedMethods((prev) => ({ ...prev, [activeSurveyNode.id]: method.toUpperCase() }));
+      setActiveSurveyNode(null);
+    }
   };
 
   const getBuildingIcon = (type: BuildingType) => {
@@ -141,93 +140,111 @@ export const OutpostCanvas: React.FC<OutpostCanvasProps> = ({
   };
 
   return (
-    <div className="relative w-full h-[380px] sm:h-[460px] rounded-2xl overflow-hidden border border-slate-800 bg-space-950 select-none shadow-2xl">
-      {/* Dynamic Sky / Space Background */}
-      <div
-        className={`absolute inset-0 transition-opacity duration-1000 ${
-          isMars
-            ? hasDustStorm
-              ? 'bg-gradient-to-b from-amber-950 via-stone-900 to-orange-950 opacity-95'
-              : 'bg-gradient-to-b from-slate-950 via-stone-950 to-orange-950'
-            : 'bg-gradient-to-b from-black via-space-950 to-slate-950'
-        }`}
-      >
-        {/* Stars (Moon or clear Mars sky) */}
-        {(!isMars || !hasDustStorm) && (
-          <div className="absolute inset-0 opacity-70">
-            <div className="absolute top-8 left-16 w-1 h-1 bg-white rounded-full animate-pulse" />
-            <div className="absolute top-24 left-1/3 w-1.5 h-1.5 bg-sky-200 rounded-full opacity-80" />
-            <div className="absolute top-12 right-1/4 w-1 h-1 bg-white rounded-full opacity-60" />
-            <div className="absolute top-32 right-16 w-1.5 h-1.5 bg-amber-100 rounded-full opacity-90" />
-            <div className="absolute top-44 left-1/4 w-1 h-1 bg-white rounded-full opacity-40" />
-          </div>
-        )}
-
-        {/* Celestial Body in Sky: Earth for Moon, Phobos for Mars */}
-        <div className="absolute top-8 right-10 flex flex-col items-center pointer-events-none">
-          {isMars ? (
-            <div className="flex items-center gap-2">
-              <div className="w-9 h-9 rounded-full bg-stone-700 border border-stone-500 shadow-[0_0_20px_rgba(214,211,209,0.3)] flex items-center justify-center text-[9px] font-mono text-stone-200">
-                Phobos
-              </div>
-            </div>
-          ) : (
-            <div className="flex flex-col items-center">
-              <div className="w-14 h-14 rounded-full bg-gradient-to-tr from-blue-700 via-sky-400 to-emerald-300 shadow-[0_0_25px_rgba(56,189,248,0.5)] border border-sky-300/60 relative overflow-hidden animate-pulse-slow">
-                <div className="absolute inset-0 bg-white/20 rounded-full transform -rotate-45 translate-x-2" />
-              </div>
-              <span className="text-[10px] font-mono text-sky-300 mt-1 uppercase tracking-wider font-bold">
-                Earth (384,400 km)
-              </span>
-            </div>
-          )}
-        </div>
-
-        {/* Orbiting Station / Satellite Flyby */}
-        <div className="absolute top-14 left-0 w-full overflow-hidden pointer-events-none opacity-60">
-          <div className="inline-flex items-center gap-1.5 text-[9px] font-mono text-sky-300/80 animate-[float_8s_ease-in-out_infinite] translate-x-24">
-            <span className="w-1.5 h-1.5 rounded-full bg-sky-400 animate-ping" />
-            <span>{isMars ? 'MRO Orbiter' : 'Lunar Gateway Station'} [ALT: 420km]</span>
-          </div>
-        </div>
-
-        {/* Solar Radiation Storm Visual Aura */}
-        {hasSolarStorm && (
-          <div className="absolute inset-0 bg-gradient-to-b from-purple-600/15 via-transparent to-transparent animate-pulse pointer-events-none" />
-        )}
-
-        {/* Mars Dust Storm Particle Blur Overlay */}
-        {isMars && hasDustStorm && (
-          <div className="absolute inset-0 bg-orange-700/25 backdrop-blur-[1px] animate-pulse pointer-events-none" />
-        )}
-      </div>
-
-      {/* Surface Terrain Curve (SVG) */}
+    <div className="relative w-full h-[360px] sm:h-[420px] rounded-3xl overflow-hidden border border-slate-800 bg-space-950 shadow-2xl select-none">
+      {/* Background Environment SVG Sky and Mountains */}
       <svg
-        className="absolute bottom-0 inset-x-0 w-full h-44 sm:h-56 pointer-events-none"
+        className="absolute inset-0 w-full h-full object-cover pointer-events-none"
         preserveAspectRatio="none"
         viewBox="0 0 1000 300"
       >
         <defs>
-          <linearGradient id="lunarTerrain" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#1e293b" />
-            <stop offset="100%" stopColor="#090d16" />
+          <linearGradient id="lunarSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#02040a" />
+            <stop offset="70%" stopColor="#080e1a" />
+            <stop offset="100%" stopColor="#121824" />
           </linearGradient>
-          <linearGradient id="marsTerrain" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#431407" />
-            <stop offset="100%" stopColor="#1a0604" />
+
+          <linearGradient id="marsSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#0d0404" />
+            <stop offset="60%" stopColor="#2a100b" />
+            <stop offset="100%" stopColor="#451a11" />
+          </linearGradient>
+
+          <linearGradient id="lunarTerrain" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#2e3846" />
+            <stop offset="30%" stopColor="#1e2430" />
+            <stop offset="100%" stopColor="#0f131a" />
+          </linearGradient>
+
+          <linearGradient id="marsTerrain" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#8c331b" />
+            <stop offset="30%" stopColor="#5c2010" />
+            <stop offset="100%" stopColor="#2e0e06" />
           </linearGradient>
         </defs>
-        {/* Background Ridge */}
+
+        {/* Sky Fill */}
+        <rect width="1000" height="300" fill={isMars ? 'url(#marsSky)' : 'url(#lunarSky)'} />
+
+        {/* Stars */}
+        <g fill="#ffffff" opacity="0.7">
+          <circle cx="120" cy="40" r="1.2" />
+          <circle cx="280" cy="80" r="1.5" />
+          <circle cx="450" cy="30" r="1" />
+          <circle cx="680" cy="90" r="1.8" />
+          <circle cx="890" cy="50" r="1.2" />
+          <circle cx="50" cy="110" r="0.8" />
+          <circle cx="340" cy="140" r="1.1" />
+          <circle cx="620" cy="60" r="1.4" />
+          <circle cx="810" cy="120" r="1" />
+          <circle cx="950" cy="85" r="1.5" />
+        </g>
+
+        {/* Background Celestial Body */}
+        {isMars ? (
+          <g transform="translate(750, 40)">
+            <circle cx="50" cy="50" r="14" fill="#a89f91" />
+            <circle cx="46" cy="46" r="3" fill="#665f57" opacity="0.6" />
+            <text x="50" y="76" textAnchor="middle" fill="#d6cfc7" fontSize="8" fontFamily="monospace">
+              PHOBOS
+            </text>
+          </g>
+        ) : (
+          <g transform="translate(680, 25)">
+            <circle cx="60" cy="60" r="32" fill="#22d3ee" opacity="0.9" />
+            <circle cx="60" cy="60" r="32" fill="url(#earthShadow)" />
+            <path
+              d="M 45 45 Q 60 55 75 50 Q 80 70 65 80 Q 40 75 45 45 Z"
+              fill="#10b981"
+              opacity="0.8"
+            />
+            <text x="60" y="105" textAnchor="middle" fill="#bae6fd" fontSize="9" fontFamily="monospace" fontWeight="bold">
+              EARTH (384,400 KM)
+            </text>
+          </g>
+        )}
+
+        {/* Distant Orbital Relay */}
+        <g transform="translate(80, 30)">
+          <line x1="20" y1="20" x2="35" y2="20" stroke="#38bdf8" strokeWidth="1" />
+          <rect x="25" y="18" width="5" height="4" fill="#ffffff" />
+          <text x="28" y="32" textAnchor="middle" fill="#64748b" fontSize="7" fontFamily="monospace">
+            {isMars ? 'MRO Orbiter [ALT: 300km]' : 'Lunar Gateway Station [ALT: 420km]'}
+          </text>
+        </g>
+
+        {/* Distant Mountain Ridges */}
         <path
           d={
             isMars
-              ? 'M 0 120 Q 250 80 500 130 T 1000 100 L 1000 300 L 0 300 Z'
-              : 'M 0 140 Q 200 90 450 150 T 1000 110 L 1000 300 L 0 300 Z'
+              ? 'M 0 200 L 150 160 L 350 210 L 500 150 L 750 220 L 900 170 L 1000 200 L 1000 300 L 0 300 Z'
+              : 'M 0 210 L 180 170 L 400 220 L 600 160 L 850 210 L 1000 180 L 1000 300 L 0 300 Z'
           }
-          fill={isMars ? '#2a0c06' : '#111827'}
-          opacity="0.6"
+          fill={isMars ? '#3f160d' : '#18202c'}
+          opacity="0.8"
         />
+
+        {/* Midground Hills */}
+        <path
+          d={
+            isMars
+              ? 'M 0 215 Q 180 180 350 205 T 700 195 Q 850 185 1000 215 L 1000 300 L 0 300 Z'
+              : 'M 0 220 Q 200 190 450 210 T 900 200 L 1000 220 L 1000 300 L 0 300 Z'
+          }
+          fill={isMars ? '#521d11' : '#222c3c'}
+          opacity="0.9"
+        />
+
         {/* Foreground Terrain */}
         <path
           d={
@@ -239,38 +256,63 @@ export const OutpostCanvas: React.FC<OutpostCanvasProps> = ({
         />
       </svg>
 
+      {/* Dynamic Atmospheric Storm Overlays (GOAL.md Section 8.1 & 8.3) */}
+      {hasDustStorm && (
+        <div className="absolute inset-0 bg-orange-700/25 pointer-events-none z-10 animate-pulse" />
+      )}
+      {hasSolarStorm && (
+        <div className="absolute inset-0 bg-amber-400/10 pointer-events-none z-10" />
+      )}
+
       {/* Surface Exploration Anomalies (Interactive NASA Survey Points) */}
       {explorationNodes.map((node) => {
         const isScanned = scannedNodes.includes(node.id);
+        const method = scannedMethods[node.id];
+
         return (
           <button
             key={node.id}
-            onClick={() => handleScanNode(node)}
+            onClick={() => {
+              if (isScanned) return;
+              soundFx.playClick();
+              setActiveSurveyNode(node);
+            }}
             style={{ left: node.left, top: node.top }}
-            className={`absolute z-20 flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono border backdrop-blur-md transition-all transform hover:scale-105 active:scale-95 ${
+            className={`absolute z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono border backdrop-blur-md transition-all transform hover:scale-105 active:scale-95 ${
               isScanned
-                ? 'bg-emerald-950/70 border-emerald-500/40 text-emerald-300'
-                : 'bg-space-900/90 border-sky-400/60 text-sky-200 animate-pulse shadow-sm'
+                ? 'bg-emerald-950/80 border-emerald-500/50 text-emerald-300'
+                : 'bg-space-900/90 border-sky-400/70 text-sky-200 animate-pulse shadow-md hover:border-sky-300'
             }`}
-            title="Click to survey geological feature"
+            title="Click to dispatch scientific expedition"
           >
             {isScanned ? (
-              <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
             ) : (
-              <Search className="w-3 h-3 text-amber-400" />
+              <Search className="w-3.5 h-3.5 text-amber-400" />
             )}
             <span className="font-semibold">{node.label}</span>
+            {isScanned && method && (
+              <span className="text-[9px] px-1 rounded bg-black/40 text-emerald-400">
+                [{method}]
+              </span>
+            )}
           </button>
         );
       })}
 
-      {/* Surface Autonomous Exploration Rover Animation on Terrain Ridge */}
-      <div className="absolute top-[38%] left-[8%] z-10 pointer-events-none animate-[float_6s_ease-in-out_infinite]">
-        <div className="flex items-center gap-1 bg-black/70 border border-slate-700/80 px-2 py-0.5 rounded-full text-[9px] font-mono text-slate-300 backdrop-blur-sm shadow-sm">
-          <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping" />
-          <span>{isMars ? 'Perseverance Rover' : 'VIPER Drill Rover'}</span>
-        </div>
-      </div>
+      {/* Surface Autonomous Exploration Rover Button on Terrain Ridge */}
+      <button
+        onClick={() => {
+          soundFx.playClick();
+          setIsRoverModalOpen(true);
+        }}
+        className="absolute top-[38%] left-[8%] z-20 flex items-center gap-1.5 bg-black/80 hover:bg-black border border-slate-700/80 hover:border-sky-400 px-2.5 py-1 rounded-full text-[10px] font-mono text-slate-300 backdrop-blur-sm shadow-md transition-all hover:scale-105 cursor-pointer"
+        title="Click to view Rover Telemetry HUD"
+      >
+        <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
+        <Bot className="w-3 h-3 text-sky-400" />
+        <span>{isMars ? 'Perseverance Rover' : 'VIPER Drill Rover'}</span>
+      </button>
 
       {/* Surface Details Status Bar */}
       <div className="hidden sm:flex absolute bottom-2 left-4 text-slate-500 font-mono text-[10px] items-center gap-2 pointer-events-none">
@@ -380,9 +422,9 @@ export const OutpostCanvas: React.FC<OutpostCanvasProps> = ({
         </div>
       </div>
 
-      {/* Hover Info Tooltip */}
+      {/* Building Quick Telemetry Tooltip */}
       {hoveredBuilding && (
-        <div className="absolute top-4 left-4 z-30 p-3 rounded-xl bg-space-900/90 border border-sky-500/30 backdrop-blur-md max-w-xs text-xs font-mono animate-in fade-in">
+        <div className="absolute top-4 left-4 z-30 p-3 rounded-xl bg-space-900/95 border border-sky-500/30 backdrop-blur-md max-w-xs text-xs font-mono animate-in fade-in shadow-xl">
           <div className="flex items-center justify-between text-slate-200 font-bold mb-1">
             <span>{hoveredBuilding.name}</span>
             <span className="text-sky-400">LVL {hoveredBuilding.level}</span>
@@ -392,31 +434,179 @@ export const OutpostCanvas: React.FC<OutpostCanvasProps> = ({
           </p>
           <div className="flex items-center justify-between pt-1 border-t border-slate-800 text-[10px] text-slate-400">
             <span>Health: {hoveredBuilding.health}%</span>
-            <span>Status: {hoveredBuilding.condition.toUpperCase()}</span>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleBuildingEnabled(hoveredBuilding.id);
+              }}
+              className={`px-1.5 py-0.5 rounded font-bold transition-colors ${
+                hoveredBuilding.enabled
+                  ? 'bg-emerald-950 text-emerald-400 border border-emerald-500/30 hover:bg-rose-950 hover:text-rose-400'
+                  : 'bg-slate-800 text-slate-400 hover:bg-emerald-950 hover:text-emerald-400'
+              }`}
+            >
+              {hoveredBuilding.enabled ? 'POWER ON' : 'POWER OFF'}
+            </button>
           </div>
         </div>
       )}
 
-      {/* Geological Discovery Card Popup */}
-      {discoveryNote && (
-        <div className="absolute top-4 right-4 z-40 p-3.5 rounded-xl bg-space-900/95 border border-sky-400/60 shadow-xl max-w-xs text-xs font-mono animate-in fade-in slide-in-from-top-2">
-          <div className="flex items-start justify-between gap-2 border-b border-slate-800 pb-1.5 mb-1.5">
-            <div className="flex items-center gap-1.5 text-sky-300 font-bold">
-              <Sparkles className="w-4 h-4 text-amber-400 flex-shrink-0" />
-              <span className="line-clamp-1">{discoveryNote.title}</span>
+      {/* Geological Field Survey Tactical Directive Modal (GOAL.md Section 7 Decision 5) */}
+      {activeSurveyNode && (
+        <div className="absolute inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-lg p-5 rounded-2xl bg-space-900 border border-sky-400/50 shadow-2xl space-y-4 animate-in zoom-in-95">
+            <div className="flex items-start justify-between gap-2 border-b border-slate-800 pb-2">
+              <div className="flex items-center gap-2">
+                <Compass className="w-5 h-5 text-sky-400" />
+                <div>
+                  <h4 className="font-display font-bold text-sm text-slate-100">
+                    Field Directive: {activeSurveyNode.label}
+                  </h4>
+                  <span className="text-[10px] font-mono text-slate-400">
+                    {activeSurveyNode.title}
+                  </span>
+                </div>
+              </div>
+              <button
+                onClick={() => setActiveSurveyNode(null)}
+                className="text-slate-400 hover:text-white p-1"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
-            <button
-              onClick={() => setDiscoveryNote(null)}
-              className="text-slate-400 hover:text-white p-0.5"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
+
+            <p className="text-xs text-slate-300 font-sans leading-relaxed">
+              {activeSurveyNode.note}
+            </p>
+
+            <div className="space-y-2 pt-1 font-mono">
+              <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
+                Select Exploration Method (Trade-Off):
+              </span>
+
+              {/* Option 1: Rover Autonomous Survey */}
+              <div
+                onClick={() => handleSelectExpedition('rover')}
+                className={`p-3 rounded-xl border flex items-center justify-between gap-3 cursor-pointer transition-colors ${
+                  resources.power.current >= 5
+                    ? 'bg-space-950/80 border-slate-800 hover:border-amber-400/60'
+                    : 'bg-space-950/40 border-slate-900 opacity-60 cursor-not-allowed'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center gap-1.5 font-bold text-xs text-amber-300">
+                    <Bot className="w-3.5 h-3.5" />
+                    <span>Deploy Autonomous Surface Rover</span>
+                  </div>
+                  <p className="text-[11px] text-slate-400 font-sans mt-0.5">
+                    100% crew safety. Gathers rock core samples and spectral imagery.
+                  </p>
+                </div>
+                <div className="text-right flex-shrink-0">
+                  <Badge variant="amber" size="sm">-5 kWh Power</Badge>
+                  <p className="text-[10px] text-emerald-400 mt-1 font-bold">+15 SCI • +2 MAT</p>
+                </div>
+              </div>
+
+              {/* Option 2: Astronaut Crew EVA */}
+              <div
+                onClick={() => handleSelectExpedition('eva')}
+                className={`p-3 rounded-xl border flex items-center justify-between gap-3 cursor-pointer transition-colors ${
+                  resources.oxygen.current >= 6
+                    ? 'bg-space-950/80 border-slate-800 hover:border-sky-400/60'
+                    : 'bg-space-950/40 border-slate-900 opacity-60 cursor-not-allowed'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center gap-1.5 font-bold text-xs text-sky-300">
+                    <Shield className="w-3.5 h-3.5" />
+                    <span>Dispatch Astronaut Crew on Spacewalk (EVA)</span>
+                  </div>
+                  <p className="text-[11px] text-slate-400 font-sans mt-0.5">
+                    Highest scientific yield. Incurs physical exertion and breathing gas usage.
+                  </p>
+                </div>
+                <div className="text-right flex-shrink-0">
+                  <Badge variant="cyan" size="sm">-6 kg Oxygen</Badge>
+                  <p className="text-[10px] text-emerald-400 mt-1 font-bold">+25 SCI • +5 MAT</p>
+                </div>
+              </div>
+
+              {/* Option 3: Orbital Remote Sensing */}
+              <div
+                onClick={() => handleSelectExpedition('orbital')}
+                className="p-3 rounded-xl border border-slate-800 bg-space-950/80 hover:border-slate-700 flex items-center justify-between gap-3 cursor-pointer transition-colors"
+              >
+                <div>
+                  <div className="flex items-center gap-1.5 font-bold text-xs text-slate-300">
+                    <Radio className="w-3.5 h-3.5 text-purple-400" />
+                    <span>Orbital Satellite Remote Sensing</span>
+                  </div>
+                  <p className="text-[11px] text-slate-400 font-sans mt-0.5">
+                    Free passive scan from orbit. Modest baseline science yield.
+                  </p>
+                </div>
+                <div className="text-right flex-shrink-0">
+                  <Badge variant="slate" size="sm">0 Cost</Badge>
+                  <p className="text-[10px] text-purple-400 mt-1 font-bold">+8 SCI</p>
+                </div>
+              </div>
+            </div>
           </div>
-          <p className="text-[11px] text-slate-300 font-sans leading-relaxed mb-2">
-            {discoveryNote.note}
-          </p>
-          <div className="pt-1.5 border-t border-slate-800 text-[10px] text-emerald-400 font-bold">
-            Bonus Awarded: {discoveryNote.bonus}
+        </div>
+      )}
+
+      {/* Rover Live Telemetry HUD Modal */}
+      {isRoverModalOpen && (
+        <div className="absolute inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-md p-5 rounded-2xl bg-space-900 border border-amber-500/40 shadow-2xl space-y-4 animate-in zoom-in-95">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+              <div className="flex items-center gap-2">
+                <Bot className="w-5 h-5 text-amber-400" />
+                <h4 className="font-display font-bold text-sm text-slate-100">
+                  {isMars ? 'Perseverance Mars 2020 Rover' : 'VIPER Polar Exploration Rover'}
+                </h4>
+              </div>
+              <button
+                onClick={() => setIsRoverModalOpen(false)}
+                className="text-slate-400 hover:text-white p-1"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-3 rounded-xl bg-black/50 border border-slate-800 font-mono text-xs space-y-2">
+              <div className="flex justify-between text-slate-300">
+                <span>Power System:</span>
+                <span className="text-emerald-400 font-bold">Multi-Mission RTG / Solar (Nominal)</span>
+              </div>
+              <div className="flex justify-between text-slate-300">
+                <span>Primary Instrument:</span>
+                <span className="text-amber-300">
+                  {isMars ? 'PIXL & SHERLOC Raman Spectrometer' : 'TRIDENT Regolith Drill & MSolo'}
+                </span>
+              </div>
+              <div className="flex justify-between text-slate-300">
+                <span>Active Objective:</span>
+                <span className="text-sky-300">In-Situ Mineralogy & Volatile Detection</span>
+              </div>
+            </div>
+
+            <p className="text-xs text-slate-300 font-sans leading-relaxed">
+              {isMars
+                ? 'NASA Perseverance is actively exploring Jezero Crater on Mars, caching rock core samples for future retrieval and return to Earth.'
+                : 'NASA VIPER is designed to navigate into permanently shadowed craters at the Moon’s South Pole to map water ice deposits.'}
+            </p>
+
+            <div className="pt-2 flex justify-end">
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => setIsRoverModalOpen(false)}
+              >
+                Close Telemetry
+              </Button>
+            </div>
           </div>
         </div>
       )}
