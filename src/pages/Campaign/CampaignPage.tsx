@@ -49,9 +49,9 @@ export const CampaignPage: React.FC = () => {
             return (
               <div
                 key={mission.id}
-                className={`p-6 rounded-3xl border flex flex-col justify-between space-y-5 transition-all duration-300 relative ${
+                className={`p-5 rounded-2xl border flex flex-col justify-between space-y-4 transition-all duration-200 relative ${
                   unlocked
-                    ? 'bg-space-900/80 border-slate-800 hover:border-sky-500/40 hover:bg-slate-900/60 shadow-lg'
+                    ? 'bg-space-900/90 border-slate-800 hover:border-slate-700'
                     : 'bg-space-950/60 border-slate-900 opacity-60'
                 }`}
               >

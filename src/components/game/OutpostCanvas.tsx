@@ -13,6 +13,10 @@ import {
   AlertTriangle,
   PowerOff,
   Zap,
+  Sparkles,
+  Search,
+  CheckCircle2,
+  X,
 } from 'lucide-react';
 import { useGameStore } from '../../store/gameStore';
 import { BuildingState, BuildingType } from '../../types/game';
@@ -29,10 +33,87 @@ export const OutpostCanvas: React.FC<OutpostCanvasProps> = ({
 }) => {
   const { destination, buildings, activeEvents } = useGameStore();
   const [hoveredBuilding, setHoveredBuilding] = useState<BuildingState | null>(null);
+  const [scannedNodes, setScannedNodes] = useState<number[]>([]);
+  const [discoveryNote, setDiscoveryNote] = useState<{ title: string; note: string; bonus: string } | null>(null);
 
   const isMars = destination === 'mars';
   const hasDustStorm = activeEvents.some((e) => !e.resolved && e.eventType === 'dust_storm');
   const hasSolarStorm = activeEvents.some((e) => !e.resolved && e.eventType === 'solar_storm');
+
+  // Surface exploration anomalies based on NASA exploration data
+  const explorationNodes = isMars
+    ? [
+        {
+          id: 1,
+          left: '18%',
+          top: '46%',
+          label: 'Jezero Delta Sediments',
+          title: 'NASA Mars 2020: River Delta Sediments',
+          note: 'Perseverance rover confirmed fine-grained mudstones deposited by an ancient Martian lake, ideal for preserving microscopic biosignatures.',
+          bonus: '+10 Scientific Research Points',
+        },
+        {
+          id: 2,
+          left: '74%',
+          top: '52%',
+          label: 'Subsurface Lava Tube',
+          title: 'Volcanic Lava Tube Shelter',
+          note: 'Underground basalt lava tubes provide 100% protection from cosmic rays, solar flares, and micrometeoroids without heavy regolith bagging.',
+          bonus: '+5 Construction Supplies',
+        },
+      ]
+    : [
+        {
+          id: 1,
+          left: '22%',
+          top: '44%',
+          label: 'Shackleton Ice Deposit',
+          title: 'NASA LCROSS: Permanently Shadowed Water Ice',
+          note: 'Deep craters at the Lunar South Pole never receive direct sunlight, preserving billions of tons of ancient comet water ice.',
+          bonus: '+10 Scientific Research Points',
+        },
+        {
+          id: 2,
+          left: '70%',
+          top: '48%',
+          label: 'Titanium-rich Ilmenite Bed',
+          title: 'Lunar Regolith Oxygen Extraction',
+          note: 'Ilmenite (FeTiO₃) minerals can be heated in an ISRU reactor with hydrogen to release pure breathable oxygen gas.',
+          bonus: '+5 Construction Supplies',
+        },
+      ];
+
+  const handleScanNode = (node: (typeof explorationNodes)[0]) => {
+    if (scannedNodes.includes(node.id)) return;
+    soundFx.playResearchUnlock();
+    setScannedNodes((prev) => [...prev, node.id]);
+    setDiscoveryNote({ title: node.title, note: node.note, bonus: node.bonus });
+
+    // Grant bonus to store resources
+    useGameStore.setState((state) => {
+      if (node.bonus.includes('Scientific')) {
+        return {
+          resources: {
+            ...state.resources,
+            researchPoints: {
+              ...state.resources.researchPoints,
+              current: state.resources.researchPoints.current + 10,
+            },
+          },
+        };
+      } else {
+        return {
+          resources: {
+            ...state.resources,
+            supplies: {
+              ...state.resources.supplies,
+              current: state.resources.supplies.current + 5,
+            },
+          },
+        };
+      }
+    });
+  };
 
   const getBuildingIcon = (type: BuildingType) => {
     switch (type) {
@@ -158,7 +239,40 @@ export const OutpostCanvas: React.FC<OutpostCanvasProps> = ({
         />
       </svg>
 
-      {/* Surface Details & Rover Animation */}
+      {/* Surface Exploration Anomalies (Interactive NASA Survey Points) */}
+      {explorationNodes.map((node) => {
+        const isScanned = scannedNodes.includes(node.id);
+        return (
+          <button
+            key={node.id}
+            onClick={() => handleScanNode(node)}
+            style={{ left: node.left, top: node.top }}
+            className={`absolute z-20 flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono border backdrop-blur-md transition-all transform hover:scale-105 active:scale-95 ${
+              isScanned
+                ? 'bg-emerald-950/70 border-emerald-500/40 text-emerald-300'
+                : 'bg-space-900/90 border-sky-400/60 text-sky-200 animate-pulse shadow-sm'
+            }`}
+            title="Click to survey geological feature"
+          >
+            {isScanned ? (
+              <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+            ) : (
+              <Search className="w-3 h-3 text-amber-400" />
+            )}
+            <span className="font-semibold">{node.label}</span>
+          </button>
+        );
+      })}
+
+      {/* Surface Autonomous Exploration Rover Animation */}
+      <div className="absolute bottom-10 left-1/4 z-10 pointer-events-none animate-[float_6s_ease-in-out_infinite]">
+        <div className="flex items-center gap-1 bg-black/60 border border-slate-700/60 px-1.5 py-0.5 rounded text-[9px] font-mono text-slate-300">
+          <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping" />
+          <span>{isMars ? 'Perseverance Rover' : 'VIPER Drill Rover'}</span>
+        </div>
+      </div>
+
+      {/* Surface Details Status Bar */}
       <div className="absolute bottom-2 left-6 text-slate-400 font-mono text-[11px] flex items-center gap-2">
         <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
         <span>Base Grid Online • Subsurface Seismic Quiet</span>
@@ -279,6 +393,30 @@ export const OutpostCanvas: React.FC<OutpostCanvasProps> = ({
           <div className="flex items-center justify-between pt-1 border-t border-slate-800 text-[10px] text-slate-400">
             <span>Health: {hoveredBuilding.health}%</span>
             <span>Status: {hoveredBuilding.condition.toUpperCase()}</span>
+          </div>
+        </div>
+      )}
+
+      {/* Geological Discovery Card Popup */}
+      {discoveryNote && (
+        <div className="absolute top-4 right-4 z-40 p-3.5 rounded-xl bg-space-900/95 border border-sky-400/60 shadow-xl max-w-xs text-xs font-mono animate-in fade-in slide-in-from-top-2">
+          <div className="flex items-start justify-between gap-2 border-b border-slate-800 pb-1.5 mb-1.5">
+            <div className="flex items-center gap-1.5 text-sky-300 font-bold">
+              <Sparkles className="w-4 h-4 text-amber-400 flex-shrink-0" />
+              <span className="line-clamp-1">{discoveryNote.title}</span>
+            </div>
+            <button
+              onClick={() => setDiscoveryNote(null)}
+              className="text-slate-400 hover:text-white p-0.5"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+          <p className="text-[11px] text-slate-300 font-sans leading-relaxed mb-2">
+            {discoveryNote.note}
+          </p>
+          <div className="pt-1.5 border-t border-slate-800 text-[10px] text-emerald-400 font-bold">
+            Bonus Awarded: {discoveryNote.bonus}
           </div>
         </div>
       )}

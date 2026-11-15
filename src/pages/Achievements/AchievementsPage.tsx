@@ -89,9 +89,9 @@ export const AchievementsPage: React.FC = () => {
           {filteredAchievements.map((ach) => (
             <div
               key={ach.id}
-              className={`p-6 rounded-3xl border transition-all duration-300 flex flex-col justify-between space-y-4 ${
+              className={`p-5 rounded-2xl border transition-all duration-200 flex flex-col justify-between space-y-4 ${
                 ach.unlocked
-                  ? 'bg-space-900/80 border-amber-500/40 shadow-[0_0_20px_rgba(245,158,11,0.15)]'
+                  ? 'bg-space-900/90 border-slate-700'
                   : 'bg-space-950/60 border-slate-900 opacity-60'
               }`}
             >

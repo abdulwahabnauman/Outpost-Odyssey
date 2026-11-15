@@ -19,6 +19,7 @@ import { ResearchPanel } from '../../components/game/ResearchPanel';
 import { CrewPanel } from '../../components/game/CrewPanel';
 import { MissionLog } from '../../components/game/MissionLog';
 import { TutorialOverlay } from '../../components/game/TutorialOverlay';
+import { SolDebriefModal } from '../../components/game/SolDebriefModal';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
 
@@ -42,8 +43,20 @@ export const GameplayPage: React.FC = () => {
   const [isResearchPanelOpen, setIsResearchPanelOpen] = useState(false);
   const [isCrewPanelOpen, setIsCrewPanelOpen] = useState(false);
   const [isLogOpen, setIsLogOpen] = useState(false);
+  const [isDebriefOpen, setIsDebriefOpen] = useState(false);
+  const [debriefDay, setDebriefDay] = useState(1);
 
   const isMars = destination === 'mars';
+
+  const handleAdvanceDay = () => {
+    const prevDay = currentDay;
+    advanceDay();
+    const state = useGameStore.getState();
+    if (!state.isGameOver && !state.isVictory) {
+      setDebriefDay(prevDay);
+      setIsDebriefOpen(true);
+    }
+  };
 
   const handleSelectBuilding = (building: BuildingState) => {
     setSelectedBuilding(building);
@@ -92,11 +105,10 @@ export const GameplayPage: React.FC = () => {
 
             <button
               onClick={() => setIsLogOpen(!isLogOpen)}
-              className={`p-2 rounded-xl border flex items-center gap-1.5 text-xs font-mono transition-colors ${
-                isLogOpen
-                  ? 'bg-sky-950 border-sky-500/40 text-sky-300'
-                  : 'bg-space-950 border-slate-800 text-slate-400 hover:text-slate-200'
-              }`}
+              className={`p-2 rounded-xl border flex items-center gap-1.5 text-xs font-mono transition-colors ${isLogOpen
+                ? 'bg-sky-950 border-sky-500/40 text-sky-300'
+                : 'bg-space-950 border-slate-800 text-slate-400 hover:text-slate-200'
+                }`}
               title="Toggle Operations Log"
             >
               <Terminal className="w-4 h-4" />
@@ -158,7 +170,7 @@ export const GameplayPage: React.FC = () => {
               <Button
                 variant={isMars ? 'mars' : 'lunar'}
                 size="md"
-                onClick={advanceDay}
+                onClick={handleAdvanceDay}
                 disabled={isGameOver || isVictory}
                 icon={<Play className="w-4 h-4 fill-current" />}
               >
@@ -214,6 +226,12 @@ export const GameplayPage: React.FC = () => {
       <CrewPanel
         isOpen={isCrewPanelOpen}
         onClose={() => setIsCrewPanelOpen(false)}
+      />
+
+      <SolDebriefModal
+        isOpen={isDebriefOpen}
+        onClose={() => setIsDebriefOpen(false)}
+        previousDay={debriefDay}
       />
 
       {/* Guided Tutorial Overlay if Active */}

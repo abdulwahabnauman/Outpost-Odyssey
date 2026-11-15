@@ -53,7 +53,7 @@ export const ChallengesPage: React.FC = () => {
             return (
               <div
                 key={ch.id}
-                className="p-6 rounded-3xl bg-space-900/80 border border-slate-800 hover:border-orange-500/40 hover:bg-slate-900/60 transition-all duration-300 flex flex-col justify-between space-y-5 shadow-xl"
+                className="p-5 rounded-2xl bg-space-900/90 border border-slate-800 hover:border-slate-700 transition-all duration-200 flex flex-col justify-between space-y-4"
               >
                 <div className="space-y-4">
                   {/* Top Badges */}

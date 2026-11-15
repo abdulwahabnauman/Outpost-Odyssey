@@ -61,11 +61,11 @@ export const DestinationPage: React.FC = () => {
                   soundFx.playClick();
                   setSelectedDestination(id);
                 }}
-                className={`p-6 rounded-3xl border cursor-pointer transition-all duration-300 relative overflow-hidden flex flex-col justify-between space-y-6 ${
+                className={`p-6 rounded-2xl border cursor-pointer transition-all duration-200 relative overflow-hidden flex flex-col justify-between space-y-5 ${
                   isSelected
                     ? isMoon
-                      ? 'bg-gradient-to-b from-slate-900 via-space-900 to-space-950 border-sky-400 shadow-[0_0_30px_rgba(56,189,248,0.25)]'
-                      : 'bg-gradient-to-b from-stone-900 via-stone-950 to-space-950 border-orange-500 shadow-[0_0_30px_rgba(249,115,22,0.25)]'
+                      ? 'bg-slate-900/90 border-sky-400/80 ring-1 ring-sky-400/40'
+                      : 'bg-stone-950/90 border-orange-500/80 ring-1 ring-orange-500/40'
                     : 'bg-space-950/80 border-slate-800 hover:border-slate-700 hover:bg-slate-900/40'
                 }`}
               >
