@@ -19,6 +19,7 @@ import {
   Compass,
   Shield,
   Bot,
+  Sparkles,
 } from 'lucide-react';
 import { useGameStore } from '../../store/gameStore';
 import { BuildingState, BuildingType } from '../../types/game';
@@ -54,6 +55,9 @@ export const OutpostCanvas: React.FC<OutpostCanvasProps> = ({
     note: string;
   } | null>(null);
   const [isRoverModalOpen, setIsRoverModalOpen] = useState(false);
+  const [cachedSampleCount, setCachedSampleCount] = useState(1);
+  const [isRoverScanning, setIsRoverScanning] = useState(false);
+  const [roverStatusMessage, setRoverStatusMessage] = useState<string | null>(null);
 
   const isMars = destination === 'mars';
   const hasDustStorm = activeEvents.some((e) => !e.resolved && e.eventType === 'dust_storm');
@@ -556,16 +560,19 @@ export const OutpostCanvas: React.FC<OutpostCanvasProps> = ({
         </div>
       )}
 
-      {/* Rover Live Telemetry HUD Modal */}
+      {/* Rover Live Telemetry HUD & Field Dispatch Modal */}
       {isRoverModalOpen && (
-        <div className="absolute inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-md p-5 rounded-2xl bg-space-900 border border-amber-500/40 shadow-2xl space-y-4 animate-in zoom-in-95">
+        <div className="absolute inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="w-full max-w-lg p-5 rounded-2xl bg-space-900 border border-amber-500/50 shadow-2xl space-y-4 animate-in zoom-in-95">
             <div className="flex items-center justify-between border-b border-slate-800 pb-2">
               <div className="flex items-center gap-2">
                 <Bot className="w-5 h-5 text-amber-400" />
-                <h4 className="font-display font-bold text-sm text-slate-100">
-                  {isMars ? 'Perseverance Mars 2020 Rover' : 'VIPER Polar Exploration Rover'}
-                </h4>
+                <div>
+                  <h4 className="font-display font-bold text-sm text-slate-100">
+                    {isMars ? 'NASA Perseverance Mars 2020' : 'NASA VIPER Lunar Polar Rover'}
+                  </h4>
+                  <p className="text-[10px] font-mono text-amber-400/80">Surface Autonomous Field Unit</p>
+                </div>
               </div>
               <button
                 onClick={() => setIsRoverModalOpen(false)}
@@ -575,30 +582,120 @@ export const OutpostCanvas: React.FC<OutpostCanvasProps> = ({
               </button>
             </div>
 
-            <div className="p-3 rounded-xl bg-black/50 border border-slate-800 font-mono text-xs space-y-2">
-              <div className="flex justify-between text-slate-300">
-                <span>Power System:</span>
-                <span className="text-emerald-400 font-bold">Multi-Mission RTG / Solar (Nominal)</span>
+            {/* Rover Specs & Tube Storage Grid */}
+            <div className="grid grid-cols-2 gap-2 font-mono text-xs">
+              <div className="p-2.5 rounded-xl bg-black/60 border border-slate-800 space-y-1">
+                <span className="text-[10px] text-slate-400">Power Source</span>
+                <p className="text-emerald-400 font-bold truncate">RTG Nuclear / Solar</p>
               </div>
-              <div className="flex justify-between text-slate-300">
-                <span>Primary Instrument:</span>
-                <span className="text-amber-300">
-                  {isMars ? 'PIXL & SHERLOC Raman Spectrometer' : 'TRIDENT Regolith Drill & MSolo'}
-                </span>
-              </div>
-              <div className="flex justify-between text-slate-300">
-                <span>Active Objective:</span>
-                <span className="text-sky-300">In-Situ Mineralogy & Volatile Detection</span>
+              <div className="p-2.5 rounded-xl bg-black/60 border border-slate-800 space-y-1">
+                <span className="text-[10px] text-slate-400">Sample Return Tubes</span>
+                <p className="text-amber-300 font-bold">{cachedSampleCount} / 5 Sealed</p>
               </div>
             </div>
 
-            <p className="text-xs text-slate-300 font-sans leading-relaxed">
+            {/* Status Message or Last Finding */}
+            {roverStatusMessage && (
+              <div className="p-2.5 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-emerald-300 text-xs font-mono flex items-center gap-2 animate-in fade-in">
+                <Sparkles className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+                <span>{roverStatusMessage}</span>
+              </div>
+            )}
+
+            {/* Field Waypoint Dispatch Directives */}
+            <div className="space-y-2">
+              <span className="text-[11px] font-mono font-bold text-slate-300 tracking-wider uppercase">
+                Deploy Field Directives:
+              </span>
+              <div className="space-y-2">
+                {(isMars
+                  ? [
+                      {
+                        name: 'Jezero Delta Mudstones',
+                        costPower: 4,
+                        sciGain: 22,
+                        matGain: 8,
+                        sampleName: 'Fine-Grained Lacustrine Biosignature Core',
+                        note: 'Core sample cached from ancient river delta clay sediments.',
+                      },
+                      {
+                        name: 'Belva Crater Impact Ejecta',
+                        costPower: 5,
+                        sciGain: 28,
+                        matGain: 10,
+                        sampleName: 'Deep Crustal Olivine Core',
+                        note: 'Deep asteroid impact strata containing primitive mantle silicates.',
+                      },
+                    ]
+                  : [
+                      {
+                        name: 'Shackleton Cold Trap',
+                        costPower: 4,
+                        sciGain: 20,
+                        matGain: 8,
+                        sampleName: 'Cryogenic Volatile Ice Core',
+                        note: 'Drill sample from permanently shadowed crater floor rich in water ice.',
+                      },
+                      {
+                        name: 'Malapert Mountain Solar Ridge',
+                        costPower: 3,
+                        sciGain: 18,
+                        matGain: 6,
+                        sampleName: 'Titanium-rich Ilmenite Sinter',
+                        note: 'High-sunlight ridge sample containing oxygen-extractable ilmenite.',
+                      },
+                    ]
+                ).map((wp, idx) => (
+                  <button
+                    key={idx}
+                    disabled={isRoverScanning || resources.power.current < wp.costPower}
+                    onClick={() => {
+                      if (resources.power.current < wp.costPower) {
+                        soundFx.playAlert();
+                        return;
+                      }
+                      setIsRoverScanning(true);
+                      soundFx.playConstruct();
+                      setTimeout(() => {
+                        conductSurveyExpedition(900 + idx, 'rover', wp.name, wp.sampleName);
+                        setCachedSampleCount((prev) => Math.min(5, prev + 1));
+                        setRoverStatusMessage(`Sample Sealed: ${wp.sampleName} (+${wp.sciGain} Science, +${wp.matGain} Materials)`);
+                        setIsRoverScanning(false);
+                      }, 1200);
+                    }}
+                    className={`w-full p-3 rounded-xl border text-left flex items-start justify-between gap-3 transition-all ${
+                      resources.power.current < wp.costPower
+                        ? 'opacity-50 cursor-not-allowed bg-slate-900 border-slate-800'
+                        : 'bg-slate-900/80 hover:bg-space-800 border-slate-700 hover:border-amber-500/50'
+                    }`}
+                  >
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <Compass className="w-3.5 h-3.5 text-amber-400" />
+                        <span className="font-bold text-xs text-slate-100">{wp.name}</span>
+                      </div>
+                      <p className="text-[11px] text-slate-400 font-sans leading-tight">{wp.note}</p>
+                    </div>
+                    <div className="text-right flex-shrink-0 font-mono text-[11px]">
+                      <span className="text-amber-400 block font-bold">-{wp.costPower} kWh</span>
+                      <span className="text-emerald-400 block font-bold">+{wp.sciGain} SCI</span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Scientific Footer */}
+            <p className="text-[11px] text-slate-400 font-sans leading-relaxed border-t border-slate-800/80 pt-2">
               {isMars
                 ? 'NASA Perseverance is actively exploring Jezero Crater on Mars, caching rock core samples for future retrieval and return to Earth.'
                 : 'NASA VIPER is designed to navigate into permanently shadowed craters at the Moon’s South Pole to map water ice deposits.'}
             </p>
 
-            <div className="pt-2 flex justify-end">
+            <div className="pt-1 flex items-center justify-between">
+              <span className="text-[10px] font-mono text-slate-500">
+                {isRoverScanning ? 'Rover Navigating Surface...' : 'Autonomous Telemetry Online'}
+              </span>
               <Button
                 variant="secondary"
                 size="sm"
